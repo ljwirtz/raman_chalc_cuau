@@ -5,19 +5,19 @@
 /* Layout: one column, controls above a single spectrum panel, stats and a mode table beneath. Instrument-panel feel: slate neutrals, blue = current, orange = endpoint. */
 :root{
   --bg:#f3f5f7; --surface:#ffffff; --ink:#12181d; --ink-2:#465360; --muted:#6f7c88; --line:#dde3e8; --line-soft:#eaeef1;
-  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --ref:#465360; --focus:#2a78d6; --sp-in:#8e6bd0; --sp-cu:#e0a12b; --sp-se:#1baf7a;
+  --series-1:#2a78d6; --series-2:#eb6834; --series-3:#1baf7a; --ref:#465360; --focus:#2a78d6; --sp-in:#2a9d8f; --sp-cu:#b5651d; --sp-se:#c49a1c; --sp-s:#f2d22e;
   --font-ui:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-num:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
 }
 @media (prefers-color-scheme: dark){
   :root:not([data-theme="light"]){
     --bg:#0f1418; --surface:#171d22; --ink:#eef2f5; --ink-2:#b3bec8; --muted:#8894a0; --line:#2a333b; --line-soft:#212a31;
-    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --ref:#b3bec8; --focus:#6aa6ee; --sp-in:#9a80da; --sp-cu:#d49a30; --sp-se:#1fa878; color-scheme:dark;
+    --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --ref:#b3bec8; --focus:#6aa6ee; --sp-in:#2a9d8f; --sp-cu:#b5651d; --sp-se:#c49a1c; --sp-s:#f2d22e; color-scheme:dark;
   }
 }
 :root[data-theme="dark"]{
   --bg:#0f1418; --surface:#171d22; --ink:#eef2f5; --ink-2:#b3bec8; --muted:#8894a0; --line:#2a333b; --line-soft:#212a31;
-  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --ref:#b3bec8; --focus:#6aa6ee; --sp-in:#9a80da; --sp-cu:#d49a30; --sp-se:#1fa878; color-scheme:dark;
+  --series-1:#3987e5; --series-2:#d95926; --series-3:#199e70; --ref:#b3bec8; --focus:#6aa6ee; --sp-in:#2a9d8f; --sp-cu:#b5651d; --sp-se:#c49a1c; --sp-s:#f2d22e; color-scheme:dark;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -81,6 +81,14 @@ th{color:var(--muted);font-weight:500}
 .axis text{fill:var(--muted);font-family:var(--font-num);font-size:11px}
 .axis-title{fill:var(--ink-2);font-size:12px;font-family:var(--font-ui)}
 @media (prefers-reduced-motion:no-preference){.bar i{transition:width .12s linear}}
+.mstep{display:flex;flex-wrap:wrap;gap:3px;align-items:center;margin-top:6px}
+.mstep button{font-family:var(--font-num);font-size:.74rem;padding:1px 6px;min-width:26px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.mstep button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.ctab{margin-top:8px;font-size:.78rem}
+.ctab .cap{color:var(--muted);margin-bottom:3px;line-height:1.4}
+.ctab table{border-collapse:collapse;font-family:var(--font-num)}
+.ctab th,.ctab td{padding:1px 7px;text-align:right;border-bottom:1px solid var(--line)}
+.ctab tr.on td{background:color-mix(in srgb,var(--series-1) 16%,transparent);font-weight:600}
 .chip{display:inline-flex;align-items:center;gap:5px;font-family:var(--font-num);font-size:.78rem;padding:2px 8px;border-radius:10px;border:1px solid var(--line)}
 .chip::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:6px}
@@ -95,6 +103,7 @@ tbody tr[data-f]{cursor:pointer}
 caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
 .spb{margin-top:10px}
 .tools{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.rng{display:flex;gap:6px;align-items:center}.rng input{width:96px}
 .btn{font:inherit;font-size:.85rem;padding:5px 12px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);cursor:pointer}
 .btn:hover{border-color:var(--muted)}
 .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
@@ -221,12 +230,16 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
   <section class="panel" id="vib-panel">
     <div class="tools" style="justify-content:space-between">
       <h2 style="margin:0;font-size:1rem">Where the picked line comes from</h2>
-      <div class="tools"><label for="sel-view" class="k">View</label><select id="sel-view"><option value="obl">oblique</option><option value="y">side, x–z plane</option><option value="x">side, y–z plane</option><option value="z">top, x–y plane</option></select>
+      <div class="tools"><span class="k">View</span><button type="button" class="btn" data-vv="obl">oblique</button><button type="button" class="btn" data-vv="001">along [001]</button><button type="button" class="btn" data-vv="100">along [100]</button><button type="button" class="btn" data-vv="110">along [110]</button>
       <button type="button" class="btn" id="btn-play" aria-pressed="true">❚❚ Pause</button>
-      <label for="sel-speed" class="k">Speed</label><select id="sel-speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
-      <label class="chk k" for="c-fscale" style="align-items:center"><input type="checkbox" id="c-fscale" checked style="margin:0"> rate ∝ line frequency</label>
+      <label class="rng k">Amplitude <input type="range" id="rng-amp" min="0.05" max="0.8" step="0.01" value="0.6"></label>
+      <label class="rng k">Speed <input type="range" id="rng-speed" min="0.2" max="2" step="0.05" value="1"></label>
+      <label class="chk k" for="c-arrows" style="align-items:center"><input type="checkbox" id="c-arrows" checked style="margin:0"> velocity arrows</label>
+      <label class="rng k">Arrow length <input type="range" id="rng-arrow" min="0.25" max="3" step="0.05" value="1"></label>
+      <label class="chk k" for="c-fscale" style="align-items:center"><input type="checkbox" id="c-fscale" checked style="margin:0"> oscillation rate ∝ phonon frequency</label>
       <label class="chk k" for="c-spin" style="align-items:center"><input type="checkbox" id="c-spin" style="margin:0"> spin</label>
       <label class="chk k" for="c-lrot" style="align-items:center"><input type="checkbox" id="c-lrot" checked style="margin:0"> link rotations</label>
+      <label class="chk k" for="c-cacube" id="lab-cacube" style="align-items:center" hidden><input type="checkbox" id="c-cacube" checked style="margin:0"> CA in the CH cell (a₀ × a₀ × 2a₀)</label>
       <button type="button" class="btn" id="btn-strong">Strongest line</button></div>
     </div>
     <p class="k" style="margin:4px 0 0">Drag the structure to rotate it. Click the spectrum or any row of the mode table, also those with zero weight, to pick a line. Only atoms that move can contribute, so the strongest line (A₁, Se breathing) is 100 % Se in both rows; pick a weaker line to see the cation share. Ball colors match the shading.</p>
@@ -517,7 +530,7 @@ function groupModes(modes) {
     const I = g.reduce((a, b) => a + b.I, 0), best = g.reduce((a, b) => (b.I > a.I ? b : a), g[0]);
     const p = [0, 0, 0], Is = [0, 0, 0];
     g.forEach(x => { for (let s = 0; s < 3; s++) { p[s] += (I > 0 ? x.I / I : 1 / g.length) * x.p[s]; Is[s] += x.Is[s]; } });
-    return { f: g.reduce((a, b) => a + b.ev, 0) / g.length, deg: g.length, I, w: g.reduce((a, b) => a + b.w, 0) / g.length, p, Is, vec: best.vec, vecs: best.vec ? g.map(x => x.vec) : null };
+    return { f: g.reduce((a, b) => a + b.ev, 0) / g.length, deg: g.length, I, w: g.reduce((a, b) => a + b.w, 0) / g.length, p, Is, vec: best.vec, vecs: best.vec ? g.map(x => x.vec) : null, idx: 0 };
   });
 }
 
@@ -855,13 +868,15 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
 (function(){
   var $ = function(id){return document.getElementById(id)};
   var state = {src:'HS', asr:false, kind:'CH', tens:0, mass:0, dmat:0, geom:0, link:true, dEnd:0.30, gamma:4, yauto:false, yscale:'sqrt',
-               shade:'species', shadeK:'CH', sel:{CH:null,CA:null}, view:'obl', showEnd:true, play:true, speed:1, fscale:true, spin:false, linkRot:true, scl:{}};
+               shade:'species', shadeK:'CH', sel:{CH:null,CA:null}, view:'obl', showEnd:true, play:true, speed:1, caCube:true, amp:0.6, arrows:true, arrowScale:1, fscale:true, spin:false, linkRot:true, scl:{}};
   var anim = {panels:[], t0:0, phase:0.6, last:0, raf:0};
   var caches = {CH:{}, CA:{}};
   var refMemo = {};
   var lastLayout = null;
   var SPN = {HS:['Cu','In','Se'], CR:['In','Cu','Se'], AI:['Cu','In','Se'], KV:['Cu','In','Se']};      // species of type index 0,1,2 per engine
-  var SPC = {In:'var(--sp-in)', Cu:'var(--sp-cu)', Se:'var(--sp-se)'};
+  var SPC = {In:'var(--sp-in)', Cu:'var(--sp-cu)'};
+  function sulfMode(){ return state.src==='HS' && HS_MAT==='S'; }
+  Object.defineProperty(SPC, 'Se', {get:function(){ return sulfMode() ? 'var(--sp-s)' : 'var(--sp-se)'; }});   // anion site: S yellow in the sulfide mode
   var KC = {CH:'var(--series-1)', CA:'var(--series-2)'};
 
   function fmt(v){ return v>=10? v.toFixed(1): v>=1? v.toFixed(2): v>=0.1? v.toFixed(3): v.toFixed(4); }
@@ -1102,11 +1117,12 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     var html = '';
     ks.forEach(function(k){
       var cur = D[k].cur, T = totalIntensity(cur);
-      html += '<div class="tblwrap"><table>' + (ks.length>1?'<caption>'+k+'</caption>':'') + '<tr><th>Line (cm⁻¹, click a row)</th><th>Deg.</th><th>Share of weight</th><th>ZB-allowed</th>' +
+      html += '<div class="tblwrap"><table>' + (ks.length>1?'<caption>'+k+'</caption>':'') + '<tr><th>Line (cm⁻¹, click a row)</th><th>Deg.</th>'+(hasSp()?'<th>Irrep</th>':'')+'<th>Share of weight</th><th>ZB-allowed</th>' +
         (hasSp() ? '<th>moves: '+names[2]+'</th><th>'+names[0]+'</th><th>'+names[1]+'</th><th>tensor: '+names[2]+'</th><th>'+names[0]+'</th><th>'+names[1]+'</th>' : '<th>Folded</th>') + '</tr>';
+      var tops = hasSp() ? cellSym(geomFor(k)) : null;
       cur.forEach(function(l){
-        var pk = pick(cur, state.sel[k])===l;
-        html += '<tr data-f="'+l.f.toFixed(3)+'" data-k="'+k+'" title="Click to show this line in the structure view" class="'+(pk?'sel':'')+'"><td>'+l.f.toFixed(1)+'</td><td>'+l.deg+'</td><td>'+(100*l.I/T).toFixed(2)+'%</td><td>'+pc(l.w)+'</td>' +
+        var pk = pick(cur, state.sel[k])===l, tir = hasSp() ? (lineIrrep(tops, l) || '–') : null;
+        html += '<tr data-f="'+l.f.toFixed(3)+'" data-k="'+k+'" title="Click to show this line in the structure view" class="'+(pk?'sel':'')+'"><td>'+l.f.toFixed(1)+'</td><td>'+l.deg+'</td>'+(hasSp()?'<td>'+(tir==='–'?tir:irrHTMLx(tir))+'</td>':'')+'<td>'+(100*l.I/T).toFixed(2)+'%</td><td>'+pc(l.w)+'</td>' +
           (hasSp() ? [2,0,1].map(function(s2){return '<td>'+pc(l.p[s2])+'</td>'}).join('') + [2,0,1].map(function(s2){ return '<td>'+pc(l.I>0 ? tshare(l,s2)/l.I : 0)+'</td>'; }).join('') : '<td>'+pc(1-l.w)+'</td>') + '</tr>';
       });
       html += '</table></div>';
@@ -1125,17 +1141,21 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
   function Rxm(a){ var c=Math.cos(a), s=Math.sin(a); return [1,0,0, 0,c,-s, 0,s,c]; }
   function Rym(a){ var c=Math.cos(a), s=Math.sin(a); return [c,0,s, 0,1,0, -s,0,c]; }
   var BASE = {y:[1,0,0, 0,0,1, 0,-1,0], x:[0,1,0, 0,0,1, 1,0,0], z:[1,0,0, 0,1,0, 0,0,1]};   // world -> screen (x right, y up, z toward the viewer)
-  function viewMat(n){ return n==='obl' ? mmul(Rxm(0.45), mmul(Rym(0.6), BASE.y)) : BASE[n].slice(); }
+  // viewing directions in the cubic frame of the ZB parent, as in the supercell viewer
+  var S2 = Math.SQRT1_2, VV = {'001':BASE.z, '100':BASE.x, '110':[-S2,S2,0, 0,0,1, S2,S2,0]};
+  function viewMat(n){ return n==='obl' ? mmul(Rxm(0.45), mmul(Rym(0.6), BASE.y)) : (VV[n] || BASE[n]).slice(); }
+  // the CA cell is stored with its own axes (a along the cubic [110], b along [-110]); this turns it into the cubic frame
+  var Q45 = [S2,-S2,0, S2,S2,0, 0,0,1];
   var rot = {CH:viewMat('obl'), CA:viewMat('obl')}, vscenes = [], cols = null, frameN = 0;
   function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888'; }
-  function getCols(){ return {ink:cssv('--ink'), muted:cssv('--muted'), line:cssv('--line'), surface:cssv('--surface'), sp:{In:cssv('--sp-in'), Cu:cssv('--sp-cu'), Se:cssv('--sp-se')}}; }
+  function getCols(){ return {bond:'#8a8f93', ink:cssv('--ink'), muted:cssv('--muted'), line:cssv('--line'), surface:cssv('--surface'), sp:{In:cssv('--sp-in'), Cu:cssv('--sp-cu'), Se:cssv(sulfMode() ? '--sp-s' : '--sp-se')}, mat:HS_MAT}; }
   function rotateBy(k, dx, dy){
     var M = mmul(Rxm(dy), Rym(dx));
     (state.linkRot ? ['CH','CA'] : [k]).forEach(function(q){ rot[q] = mmul(M, rot[q]); });
   }
   var EDGES = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
   function paint(P, phase){
-    var ctx = P.ctx, W = P.W, H = P.H, R = rot[P.k], S = P.S, C = cols;
+    var ctx = P.ctx, W = P.W, H = P.H, R = P.caFrame ? mmul(rot[P.k], Q45) : rot[P.k], S = P.S, C = cols;
     ctx.clearRect(0,0,W,H);
     var rate = state.fscale ? P.f/180 : 1, ph = phase*rate, sn = Math.sin(ph), c0 = Math.cos(ph), cs = c0>=0 ? Math.max(c0,0.3) : Math.min(c0,-0.3);
     var pj = function(v){ return [R[0]*v[0]+R[1]*v[1]+R[2]*v[2], R[3]*v[0]+R[4]*v[1]+R[5]*v[2], R[6]*v[0]+R[7]*v[1]+R[8]*v[2]]; };
@@ -1143,7 +1163,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     ctx.lineWidth = 1; ctx.strokeStyle = C.line; ctx.setLineDash([4,3]);
     EDGES.forEach(function(e){ var a = pj(P.corners[e[0]]), b = pj(P.corners[e[1]]); ctx.beginPath(); ctx.moveTo(X(a),Y(a)); ctx.lineTo(X(b),Y(b)); ctx.stroke(); });
     ctx.setLineDash([]);
-    var amp = 0.6, arr = 1.8;
+    var amp = state.amp, arr = 1.8*state.arrowScale;
     var pts = P.atoms.map(function(A){
       return {A:A, q0:pj(A.p), q:pj([A.p[0]+A.u[0]*amp*sn, A.p[1]+A.u[1]*amp*sn, A.p[2]+A.u[2]*amp*sn]), va:pj([A.u[0]*arr*cs, A.u[1]*arr*cs, A.u[2]*arr*cs])};
     });
@@ -1155,17 +1175,17 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     prims.forEach(function(pr){
       if(pr.b){
         var a = pts[pr.b[0]].q, b = pts[pr.b[1]].q, al = 0.35+0.35*((pr.d/Rs)+1)/2;
-        ctx.strokeStyle = C.muted; ctx.globalAlpha = al; ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X(a),Y(a)); ctx.lineTo(X(b),Y(b)); ctx.stroke(); ctx.globalAlpha = 1; return;
+        ctx.strokeStyle = C.bond; ctx.globalAlpha = al; ctx.lineWidth = 2.6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(X(a),Y(a)); ctx.lineTo(X(b),Y(b)); ctx.stroke(); ctx.globalAlpha = 1; return;
       }
       var p = pts[pr.i], A = p.A, se = A.nm==='Se', r = (se?0.5:0.36)*S*(1+0.10*p.q[2]/Rs), x = X(p.q), y = Y(p.q);
       var x0 = X(p.q0), y0 = Y(p.q0);
       ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([2,2]); ctx.beginPath(); ctx.arc(x0,y0,r*0.45,0,6.2832); ctx.stroke(); ctx.setLineDash([]);
-      ctx.globalAlpha = 0.65+0.35*((p.q[2]/Rs)+1)/2; ctx.fillStyle = C.sp[A.nm]; ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill();
-      ctx.globalAlpha = 1; ctx.strokeStyle = C.surface; ctx.lineWidth = 1.5; ctx.stroke();
-      ctx.fillStyle = '#fff'; ctx.font = '600 '+Math.max(9,r*0.62).toFixed(0)+'px '+P.font; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.35)'; ctx.strokeText(A.sym,x,y+0.5); ctx.fillText(A.sym,x,y+0.5);
+      var col = C.sp[A.nm], gr = ctx.createRadialGradient(x-r*.35, y-r*.35, r*.1, x, y, r);
+      gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, col); gr.addColorStop(1, col);
+      ctx.fillStyle = gr; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 0.8;
+      ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill(); ctx.stroke();
       var dx = p.va[0]*S, dy = -p.va[1]*S, len = Math.hypot(dx,dy);
-      if(A.mov && len>3){
+      if(state.arrows && A.mov && len>3){
         var ex = x+dx, ey = y+dy, ux = dx/len, uy = dy/len, hs = Math.min(9, 4+len*0.25);
         ctx.globalAlpha = 0.45+0.55*Math.abs(c0); ctx.strokeStyle = C.ink; ctx.fillStyle = C.ink; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(x,y); ctx.lineTo(ex-ux*hs*0.6,ey-uy*hs*0.6); ctx.stroke();
@@ -1173,10 +1193,16 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
       }
     });
   }
-  function paintAll(){ if(!cols || (frameN++ % 120)===0) cols = getCols(); vscenes.forEach(function(P){ paint(P, anim.phase); }); }
+  function paintAll(){ if(!cols || cols.mat!==HS_MAT || (frameN++ % 120)===0) cols = getCols(); vscenes.forEach(function(P){ paint(P, anim.phase); }); }
+  // the animation runs only while the ball-and-stick panel is on screen in a visible tab (at most ~60 fps); otherwise
+  // nothing is drawn, and the panel is repainted as soon as it comes back into view
+  var vibOn = true, tPaint = -1e9;
   function loop(ts){
     anim.raf = 0;
+    if(!vibOn || document.hidden){ anim.last = 0; return; }
     var active = state.play || state.spin;
+    if(active && anim.last && ts - tPaint < 15){ anim.raf = requestAnimationFrame(loop); return; }
+    tPaint = ts;
     if(anim.last && active){
       var dt = Math.min(0.1,(ts-anim.last)/1000);
       if(state.play) anim.phase += dt * 2*Math.PI * 0.8 * state.speed;
@@ -1187,18 +1213,122 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     if(active && vscenes.length) anim.raf = requestAnimationFrame(loop);
   }
   function kick(){ if(!anim.raf) anim.raf = requestAnimationFrame(loop); }
+  if(window.IntersectionObserver) new IntersectionObserver(function(es){ vibOn = es[es.length-1].isIntersecting; if(vibOn) kick(); }).observe($('vib'));
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) kick(); });
+
+  // ---------- symmetry of the picked line: Γ of the CH or CA cell, point group D2d ----------
+  // The operations are found from the cell itself (signed permutations of the cartesian axes that map every atom onto one of
+  // the same species, with a fractional translation), so the labels follow the engine and the sliders; Cu and In are always
+  // treated as different species (the ordered cell), as in the paper. Characters from the displacement vectors of the line.
+  var D2D = {g:['D','2d'], cls:['E','C₂','2S₄','2C₂′','2σ<sub>d</sub>'], irr:[['A1',[1,1,1,1,1]],['A2',[1,1,1,-1,-1]],['B1',[1,1,-1,1,-1]],['B2',[1,1,-1,-1,1]],['E',[2,-2,0,0,0]]]};
+  var SUBS = '₀₁₂₃₄₅₆₇₈₉';
+  function irrTxt(s){ return s.split('+').map(function(t){ return t.replace(/(\d)/g, function(d){ return SUBS[+d]; }); }).join('+'); }
+  function irrHTMLx(s){ return s.split('+').map(function(t){ return t.replace(/(\d+)/, '<sub>$1</sub>'); }).join(' + '); }
+  function inv3m(M){ var a=M[0],b=M[1],c=M[2], d=a[0]*(b[1]*c[2]-b[2]*c[1])-a[1]*(b[0]*c[2]-b[2]*c[0])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+    return [[(b[1]*c[2]-b[2]*c[1])/d, (a[2]*c[1]-a[1]*c[2])/d, (a[1]*b[2]-a[2]*b[1])/d],
+            [(b[2]*c[0]-b[0]*c[2])/d, (a[0]*c[2]-a[2]*c[0])/d, (a[2]*b[0]-a[0]*b[2])/d],
+            [(b[0]*c[1]-b[1]*c[0])/d, (a[1]*c[0]-a[0]*c[1])/d, (a[0]*b[1]-a[1]*b[0])/d]]; }
+  var SYMCACHE = {};
+  function cellSym(g){
+    var key = JSON.stringify([g.L, g.pos, g.ty]); if(SYMCACHE[key] !== undefined) return SYMCACHE[key];
+    var N = g.pos.length, ops = [], Li = inv3m(g.L);             // fractional f = r . Li  (rows of L: lattice vectors)
+    var frac = function(r){ return [0,1,2].map(function(j){ return r[0]*Li[0][j]+r[1]*Li[1][j]+r[2]*Li[2][j]; }); };
+    var near = function(d){ var f = frac(d); return f.every(function(v){ return Math.abs(v-Math.round(v)) < 0.02; }); };
+    [[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]].forEach(function(pm){ for(var sg=0; sg<8; sg++){
+      var R = [[0,0,0],[0,0,0],[0,0,0]]; for(var r=0;r<3;r++) R[r][pm[r]] = (sg>>r & 1) ? -1 : 1;
+      var Rr = g.pos.map(function(p){ return [0,1,2].map(function(r){ return R[r][0]*p[0]+R[r][1]*p[1]+R[r][2]*p[2]; }); });
+      for(var j=0;j<N;j++){ if(g.ty[j]!==g.ty[0]) continue;
+        var t = [0,1,2].map(function(x){ return g.pos[j][x]-Rr[0][x]; }), perm = [], ok = true;
+        for(var i=0;i<N && ok;i++){ var hit = -1;
+          for(var k=0;k<N;k++){ if(g.ty[k]!==g.ty[i]) continue; if(near([0,1,2].map(function(x){ return Rr[i][x]+t[x]-g.pos[k][x]; }))){ hit = k; break; } }
+          if(hit<0) ok = false; else perm[i] = hit; }
+        if(ok){ ops.push({R:R, perm:perm}); break; }
+      }
+    }});
+    // classes of D2d (z: the tetragonal axis): E, C2(z), S4, C2' (proper, axis in the plane), sigma_d
+    var cl = function(R){ var tr = R[0][0]+R[1][1]+R[2][2], det = R[0][0]*(R[1][1]*R[2][2]-R[1][2]*R[2][1])-R[0][1]*(R[1][0]*R[2][2]-R[1][2]*R[2][0])+R[0][2]*(R[1][0]*R[2][1]-R[1][1]*R[2][0]);
+      if(tr===3) return 0; if(det===1 && tr===-1) return R[2][2]===1 ? 1 : 3; if(det===-1 && tr===-1 && R[2][2]===-1) return 2; if(det===-1 && tr===1 && R[2][2]===1) return 4; return -1; };
+    ops.forEach(function(o){ o.c = cl(o.R); });
+    var cnt = [0,0,0,0,0]; ops.forEach(function(o){ if(o.c>=0) cnt[o.c]++; });
+    var res = (ops.length===8 && cnt.join()==='1,1,2,2,2') ? ops : null;
+    return (SYMCACHE[key] = res);
+  }
+  function lineIrrep(ops, l){
+    if(!ops || !l.vecs) return null;
+    var N = l.vecs[0].length/3, chi = [0,0,0,0,0], nrm = 0;
+    l.vecs.forEach(function(v){ var n2 = 0; for(var c=0;c<3*N;c++) n2 += v[c]*v[c]; nrm = n2; });
+    ops.forEach(function(o){ var s = 0;
+      l.vecs.forEach(function(v){ var n2 = 0, t = 0;
+        for(var i=0;i<N;i++){ var u = [v[3*i],v[3*i+1],v[3*i+2]], j = o.perm[i]; n2 += u[0]*u[0]+u[1]*u[1]+u[2]*u[2];
+          for(var r=0;r<3;r++) t += v[3*j+r]*(o.R[r][0]*u[0]+o.R[r][1]*u[1]+o.R[r][2]*u[2]); }
+        s += n2>0 ? t/n2 : 0; });
+      chi[o.c] += s; });
+    var sz = [1,1,2,2,2], ch = chi.map(function(x,c){ return x/sz[c]; }), out = [], bad = false;
+    D2D.irr.forEach(function(r){ var n = 0; r[1].forEach(function(x,c){ n += sz[c]*x*ch[c]; }); n /= 8;
+      if(Math.abs(n-Math.round(n))>0.15) bad = true; for(var q=0;q<Math.round(n);q++) out.push(r[0]); });
+    return (bad || !out.length) ? null : out.join('+');
+  }
+  // ZB wave vectors the line comes from: the displacement pattern on each ZB sublattice expanded in plane waves e^{iG.r};
+  // G runs over the reciprocal vectors of the cell modulo those of ZB (Γ, X_z, W, W' for CH; Γ, X_z for CA)
+  function zbOrigin(g, l){
+    if(!l.vecs) return null;
+    var N = g.pos.length, Li = inv3m(g.L), cat = [], an = [];
+    g.ty.forEach(function(t,i){ (t===2 ? an : cat).push(i); });
+    var cand = [];
+    cat.forEach(function(k){ for(var a=-1;a<=1;a++) for(var b=-1;b<=1;b++) for(var c=-1;c<=1;c++){
+      var d = [0,1,2].map(function(x){ return g.pos[k][x]-g.pos[cat[0]][x]+a*g.L[0][x]+b*g.L[1][x]+c*g.L[2][x]; }), n = Math.hypot(d[0],d[1],d[2]);
+      if(n>0.5) cand.push({d:d, n:n}); } });
+    cand.sort(function(p,q){ return p.n-q.n; });
+    var cr = function(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; };
+    var d1 = cand[0].d, d2 = null, d3 = null, vmin = 1e9;
+    for(var i=1;i<cand.length && !d2;i++){ var x = cr(d1,cand[i].d); if(Math.hypot(x[0],x[1],x[2])>0.1*cand[0].n*cand[0].n) d2 = cand[i].d; }
+    var x12 = cr(d1,d2);
+    cand.forEach(function(p){ var v = Math.abs(x12[0]*p.d[0]+x12[1]*p.d[1]+x12[2]*p.d[2]); if(v>0.1 && v<vmin-1e-6){ vmin = v; d3 = p.d; } });
+    var D = [d1,d2,d3], Di = inv3m(D), TP = 2*Math.PI, a0 = cand[0].n*Math.SQRT2;
+    var Bc = [0,1,2].map(function(i){ return [0,1,2].map(function(x){ return TP*Li[x][i]; }); });      // cell reciprocal vectors (rows)
+    var keyOf = function(G){ return [0,1,2].map(function(j){ var f = (G[0]*D[j][0]+G[1]*D[j][1]+G[2]*D[j][2])/TP; f -= Math.floor(f+1e-3); return Math.abs(f)<0.02||Math.abs(f-1)<0.02 ? '0' : f.toFixed(2); }).join(','); };
+    var cos = {};
+    for(var n1=0;n1<4;n1++) for(var n2=0;n2<4;n2++) for(var n3=0;n3<4;n3++){
+      var G = [0,1,2].map(function(x){ return n1*Bc[0][x]+n2*Bc[1][x]+n3*Bc[2][x]; }), k = keyOf(G);
+      if(!cos[k]) cos[k] = G; }
+    var REF = [['Γ',[0,0,0]],['X_z',[0,0,1]],['W',[0,1,.5]],["W′",[1,0,.5]],['X_x',[1,0,0]],['X_y',[0,1,0]]], names = {};
+    REF.forEach(function(r){ var k = keyOf(r[1].map(function(v){ return v*TP/a0; })); if(!names[k]) names[k] = r[0]; });
+    var out = [], tot = 0;
+    Object.keys(cos).forEach(function(k){ var G = cos[k], w = 0;
+      l.vecs.forEach(function(v){ [cat, an].forEach(function(sub){ for(var r=0;r<3;r++){ var re = 0, im = 0;
+        sub.forEach(function(i){ var ph = G[0]*g.pos[i][0]+G[1]*g.pos[i][1]+G[2]*g.pos[i][2]; re += Math.cos(ph)*v[3*i+r]; im += Math.sin(ph)*v[3*i+r]; });
+        w += (re*re+im*im)/sub.length; } }); });
+      out.push({n: names[k] || '('+k+')', w: w}); tot += w; });
+    out.forEach(function(o){ o.w /= tot || 1; });
+    var ord = ['Γ','X_z','W',"W′",'X_x','X_y'];
+    out.sort(function(p,q){ return (ord.indexOf(p.n)+99*(ord.indexOf(p.n)<0)) - (ord.indexOf(q.n)+99*(ord.indexOf(q.n)<0)); });
+    return out;
+  }
+  function zbName(n){ return n.replace(/_(\w)/, '<sub>$1</sub>'); }
+  function ctabHTML(ir){
+    var on = ir ? ir.split('+') : [];
+    return '<div class="ctab"><div class="cap">Character table of the point group of Γ, <b>D<sub>2d</sub></b> (z: the tetragonal c axis). The operations are those of the cell shown, with Cu and In counted as different species.</div><table><tr><th>D<sub>2d</sub></th>' +
+      D2D.cls.map(function(c){ return '<th>'+c+'</th>'; }).join('') + '</tr>' +
+      D2D.irr.map(function(r){ return '<tr class="'+(on.indexOf(r[0])>=0?'on':'')+'"><td>'+irrHTMLx(r[0])+'</td>'+r[1].map(function(v){ return '<td>'+(v<0?'−'+(-v):v)+'</td>'; }).join('')+'</tr>'; }).join('') + '</table></div>';
+  }
   function drawVib(D){
     var host = $('vib');
     if(!hasSp()){ host.innerHTML = '<p class="note">The ball-and-stick view needs normal-mode eigenvectors, which the CRYSTAL and Quantum ESPRESSO engines provide. Switch the engine to see it.</p>'; vscenes = []; return; }
     var ks = lastLayout.ks, names = spNames(), out = '', specs = [];
+    $('lab-cacube').hidden = ks.length<2;   // the choice exists only when CH and CA are shown together
     ks.forEach(function(k){
-      var cur = D[k].cur, l = pick(cur, state.sel[k]), g = geomFor(k), N = g.ty.length, box = g.box;
+      // CH + CA: CA drawn in the same a0 x a0 x 2a0 block as CH (its tetragonal cell, a = a0/sqrt2, turned by 45 deg about z
+      // so that its axes lie along the cubic axes of the parent), so the two panels can be compared site by site
+      var cube = ks.length>1 && k==='CA' && state.caCube, rq = function(v){ return cube ? [(v[0]-v[1])/Math.SQRT2, (v[0]+v[1])/Math.SQRT2, v[2]] : v; };
+      var cur = D[k].cur, l = pick(cur, state.sel[k]), g = geomFor(k);
+      if(cube) g = {L:g.L.map(rq), pos:g.pos.map(rq), o:rq(g.o), ty:g.ty, box:[g.box[0]*Math.SQRT2, g.box[1]*Math.SQRT2, 2*g.box[2]]};
+      var N = g.ty.length, box = g.box;
       var atoms = [], eps = 0.3, umax = 0;
       for(var i2=0;i2<N;i2++){ var uu = Math.hypot(l.vec[3*i2],l.vec[3*i2+1],l.vec[3*i2+2]); if(uu>umax) umax = uu; }
       for(var i=0;i<N;i++) for(var a=-2;a<=2;a++) for(var b=-2;b<=2;b++) for(var c=-2;c<=2;c++){
         var p = [0,1,2].map(function(j){ return g.pos[i][j]-g.o[j] + a*g.L[0][j]+b*g.L[1][j]+c*g.L[2][j]; });
         if([0,1,2].every(function(j){ return p[j]>=-eps && p[j]<=box[j]+eps; })){
-          var u = [l.vec[3*i]/umax, l.vec[3*i+1]/umax, l.vec[3*i+2]/umax], nm = names[g.ty[i]];
+          var u = rq([l.vec[3*i]/umax, l.vec[3*i+1]/umax, l.vec[3*i+2]/umax]), nm = names[g.ty[i]];
           atoms.push({p:[p[0]-box[0]/2, p[1]-box[1]/2, p[2]-box[2]/2], u:u, nm:nm, sym:(nm==='Se'?((state.src==='HS'&&HS_MAT==='S')?'S':'Se'):(state.mass<0.5?'Zn':nm)), mov:Math.hypot(u[0],u[1],u[2])>0.05});
         }
       }
@@ -1206,16 +1336,23 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
       atoms.forEach(function(A,ia){ if(A.nm==='Se') return; atoms.forEach(function(B,ib){ if(B.nm!=='Se') return; if(Math.hypot(A.p[0]-B.p[0],A.p[1]-B.p[1],A.p[2]-B.p[2])<2.9) bonds.push([ia,ib]); }); });
       var corners = []; for(var q=0;q<8;q++) corners.push([(q&1?1:-1)*box[0]/2, (q&2?1:-1)*box[1]/2, (q&4?1:-1)*box[2]/2]);
       var Rs = 0.5*Math.hypot(box[0],box[1],box[2]) + 0.8;
-      specs.push({k:k, f:l.f, atoms:atoms, bonds:bonds, corners:corners, Rs:Rs});
+      specs.push({k:k, f:l.f, atoms:atoms, bonds:bonds, corners:corners, Rs:Rs, caFrame:k==='CA' && !cube});
       var tot = totalIntensity(cur);
       var chip = function(v,txt){ return '<span class="chip" style="--c:'+SPC[txt]+'">'+txt+' '+pc(v)+'</span>'; };
       var head = '<div class="vh"><b style="color:'+(ks.length>1?KC[k]:'var(--series-1)')+'">'+(ks.length>1?k+' · ':'')+l.f.toFixed(1)+' cm⁻¹'+(l.deg>1?' (×'+l.deg+', one partner shown)':'')+'</b>' +
         '<span class="k">'+(100*l.I/tot).toFixed(2)+'% of the Raman weight · '+pc(l.w)+' ZB-allowed</span></div>' +
         '<div class="chips"><span class="k">moves:</span>'+[2,0,1].map(function(s2){ return chip(l.p[s2],names[s2]); }).join('')+'</div>' +
         '<div class="chips"><span class="k">dχ/du:</span>'+[2,0,1].map(function(s2){ return chip(l.I>0 ? tshare(l,s2)/l.I : 0, names[s2]); }).join('')+'</div>';
-      out += '<div class="vcol">'+head+'<canvas class="vcv" id="cv'+k+'" role="img" aria-label="Rotatable ball-and-stick model of the '+k+' cell with the displacement pattern of the line at '+l.f.toFixed(1)+' reciprocal centimeters. Drag to rotate."></canvas></div>';
+      var ops = cellSym(geomFor(k)), ir = lineIrrep(ops, l), zo = zbOrigin(geomFor(k), l), li = cur.indexOf(l);
+      if(ir) head += '<div class="chips"><span class="k">irrep:</span><b>'+irrHTMLx(ir)+'</b><span class="k">of D<sub>2d</sub></span></div>';
+      if(zo) head += '<div class="chips"><span class="k">from ZB:</span>'+zo.filter(function(o){ return o.w>=0.005; }).map(function(o){ return '<span class="chip" style="--c:var(--muted)"><span>'+zbName(o.n)+' '+pc(o.w)+'</span></span>'; }).join('')+'</div>';
+      head += '<div class="mstep" role="group" aria-label="Switch to another line of the '+k+' cell"><span class="k">line '+(li+1)+' of '+cur.length+':</span>' +
+        cur.map(function(m2,j){ var ir2 = lineIrrep(ops, m2); return '<button type="button" data-k="'+k+'" data-f="'+m2.f.toFixed(3)+'" aria-pressed="'+(j===li)+'" title="'+m2.f.toFixed(1)+' cm⁻¹'+(m2.deg>1?' (×'+m2.deg+')':'')+(ir2?', '+irrTxt(ir2):'')+'">'+(j+1)+'</button>'; }).join('') + '</div>';
+      var ctab = ops ? ctabHTML(ir) : '';
+      out += '<div class="vcol">'+head+'<canvas class="vcv" id="cv'+k+'" role="img" aria-label="Rotatable ball-and-stick model of the '+k+' cell with the displacement pattern of the line at '+l.f.toFixed(1)+' reciprocal centimeters. Drag to rotate."></canvas>'+ctab+'</div>';
     });
     host.innerHTML = out; vscenes = [];
+    host.querySelectorAll('.mstep button').forEach(function(b){ b.addEventListener('click', function(){ state.sel[b.getAttribute('data-k')] = +b.getAttribute('data-f'); update(); }); });
     var dpr = window.devicePixelRatio || 1;
     specs.forEach(function(P){
       var cv = document.getElementById('cv'+P.k); if(!cv) return;
@@ -1229,7 +1366,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
       cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.style.cursor = 'grab';
       vscenes.push(P);
     });
-    $('vib-cap').textContent = 'Drag a structure to rotate it (the two panels rotate together unless you untick the link). Balls oscillate along the normal mode about their equilibrium sites (dashed circles; amplitude exaggerated, largest = 0.6 Å). Arrows show the instantaneous velocity direction and speed of each moving atom, in 3D projected on the screen. The pattern repeats in every primitive cell (q = 0), cell box drawn as the conventional tetragonal cell. Atomic positions: '+(state.src==='CR'?'CRYSTAL relaxed cell':state.src==='HS'?'HSE cells (ZnSe → CuInSe₂), moved with the dynamical-matrix slider':'QE cell, moved with the dynamical-matrix slider')+'.';
+    $('vib-cap').textContent = 'Drag a structure to rotate it (the two panels rotate together unless you untick the link). Balls oscillate along the normal mode about their equilibrium sites (dashed circles; amplitude exaggerated, set with the Amplitude slider in Å for the atom that moves most). Arrows show the instantaneous velocity direction and speed of each moving atom, in 3D projected on the screen. The pattern repeats in every primitive cell (q = 0), cell box drawn as the conventional tetragonal cell'+(ks.length>1 && state.caCube ? ' of CH (a₀ × a₀ × 2a₀); CA is shown in the same block, with its own 4-atom pattern repeated, so that the two panels can be compared site by site' : '')+'. Atomic positions: '+(state.src==='CR'?'CRYSTAL relaxed cell':state.src==='HS'?'HSE cells (ZnSe → CuInSe₂), moved with the dynamical-matrix slider':'QE cell, moved with the dynamical-matrix slider')+'. Irrep: the representation of the line in D₂d, the point group of Γ of the cell, found from the symmetry operations of the cell shown (Cu and In counted as different species, as in the ordered compound). From ZB: the share of the displacement pattern on each ZB wave vector that folds onto Γ of this cell (plane-wave expansion of the displacements on the cation and the anion sublattice: Γ, X(z), W, W′ for CH; Γ, X(z) for CA). Unlike the ZB-allowed share, which is mass-weighted, it uses the bare displacements, so its Γ value can differ slightly from that column. The numbered buttons switch to another line of the same cell.';
     kick();
   }
 
@@ -1464,14 +1601,17 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
   $('c-end').addEventListener('change', function(e){ state.showEnd = e.target.checked; update(); });
   $('sel-shade').addEventListener('change', function(e){ state.shade = e.target.value; update(); });
   $('sel-shk').addEventListener('change', function(e){ state.shadeK = e.target.value; update(); });
-  $('sel-view').addEventListener('change', function(e){ state.view = e.target.value; update(); });
   function playUI(){ $('btn-play').textContent = state.play ? '❚❚ Pause' : '▶ Animate'; $('btn-play').setAttribute('aria-pressed', state.play ? 'true':'false'); }
   $('btn-play').addEventListener('click', function(){ state.play = !state.play; playUI(); kick(); });
-  $('sel-speed').addEventListener('change', function(e){ state.speed = +e.target.value; });
+  $('rng-speed').addEventListener('input', function(e){ state.speed = +e.target.value; });
+  $('rng-amp').addEventListener('input', function(e){ state.amp = +e.target.value; if(!state.play) paintAll(); });
+  $('rng-arrow').addEventListener('input', function(e){ state.arrowScale = +e.target.value; if(!state.play) paintAll(); });
+  $('c-arrows').addEventListener('change', function(e){ state.arrows = e.target.checked; if(!state.play) paintAll(); });
   $('c-fscale').addEventListener('change', function(e){ state.fscale = e.target.checked; kick(); });
   $('c-spin').addEventListener('change', function(e){ state.spin = e.target.checked; kick(); });
   $('c-lrot').addEventListener('change', function(e){ state.linkRot = e.target.checked; });
-  $('sel-view').addEventListener('change', function(e){ state.view = e.target.value; rot.CH = viewMat(state.view); rot.CA = viewMat(state.view); kick(); });
+  $('c-cacube').addEventListener('change', function(e){ state.caCube = e.target.checked; draw(); });
+  document.querySelectorAll('#vib-panel [data-vv]').forEach(function(b){ b.addEventListener('click', function(){ state.view = b.dataset.vv; rot.CH = viewMat(state.view); rot.CA = viewMat(state.view); kick(); }); });
   if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) state.play = false;
   playUI();
   $('btn-strong').addEventListener('click', function(){ state.sel = {CH:null,CA:null}; update(); });
