@@ -59,8 +59,27 @@ input[type=range]:disabled{opacity:.45}
 .legend svg{flex:none}
 #chart{position:relative}
 #chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+.gp-chart{position:relative}
+.gp-chart+.gp-chart{margin-top:4px}
+.gp-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin-top:10px}
+.gp-row .seg{display:inline-flex}
+.gp-row .seg button{padding:5px 14px}
+.gp-pre{display:inline-flex;gap:6px;flex-wrap:wrap}
+.gp-pre button{font:inherit;font-size:.82rem;padding:3px 9px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--ink-2);cursor:pointer}
+.gp-pre button[aria-pressed=true]{border-color:var(--focus);color:var(--ink);box-shadow:inset 0 0 0 1px var(--focus)}
+#gp-theta,#gp-phi,#gp-psi{width:180px}
+.gp-num{width:4.6em;font:inherit;font-size:.85rem}
+.gp-ang{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.gp-glab{font-size:.9rem;margin:10px 0 2px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline}
+.gp-glab b{font-family:var(--font-num);font-weight:600}
+#geo-panel #gp-tab{width:100%}
+#geo-panel #gp-tab td,#geo-panel #gp-tab th{white-space:nowrap}
+#geo-panel #gp-tab td.ol,#geo-panel #gp-tab th.ol{white-space:normal;text-align:left;width:100%}
 #tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.8rem;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.14);min-width:180px;z-index:2}
+.gp-tip{position:absolute;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.8rem;line-height:1.45;box-shadow:0 4px 14px rgba(0,0,0,.14);min-width:180px;z-index:2}
 #tip .f{font-family:var(--font-num);font-weight:500}
+.gp-tip .f{font-family:var(--font-num);font-weight:500}
+.gp-tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 #tip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
 @media (max-width:560px){.stats{grid-template-columns:minmax(0,1fr)}}
@@ -109,14 +128,37 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
 .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 @media (max-width:820px){.dgrid{grid-template-columns:minmax(0,1fr)}}
 .dcell svg{display:block;width:100%;height:auto}
+.tabs{display:flex;gap:6px;margin:16px 0 0;border-bottom:2px solid var(--line)}
+.tabs button{font:inherit;font-size:1.05rem;font-weight:600;padding:10px 20px;margin-bottom:-2px;border:2px solid transparent;border-bottom:none;border-radius:10px 10px 0 0;background:transparent;color:var(--muted);cursor:pointer}
+.tabs button:hover{color:var(--ink)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);border-color:var(--line);border-bottom:2px solid var(--surface)}
+.tabpane{display:flex;flex-direction:column;gap:16px}
+.gp-dir{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+.gp-dirctl{flex:1 1 440px;min-width:0}
+.gp-skf{margin:0;flex:0 0 230px}
+#gp-sk{display:block;width:230px;height:230px;cursor:grab;touch-action:none}
+#gp-skl{font-size:.78rem;color:var(--ink-2);line-height:1.35;margin-top:2px}
+#gp-skl b{font-weight:600}
+.tabpane[hidden]{display:none}
+#gv .vcv{max-width:560px}
+.tabs ~ .lede{margin:12px 0 14px;max-width:none}
+#tab-rs .note, #tab-zf .note{max-width:none}
+.gv-step button{font-family:var(--font-num);font-size:.74rem;padding:1px 6px;min-width:26px;border:1px solid var(--line);border-radius:6px;background:var(--surface);color:var(--ink);cursor:pointer}
+.gv-step button[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.gv-step{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin-top:6px}
 </style>
 
 <div class="wrap">
   <header>
-    <h1>Zone-Folding Raman Explorer</h1>
-    <p class="lede nol10n">ZnSe and ZnS turned into CuInSe₂ and CuInS₂ in the chalcopyrite (CH) or CuAu (CA) cell. Each slider moves one ingredient (Raman tensors, masses, force constants) from the parent value (0) to the value of the ternary compound (1), so you can follow how the Raman spectrum of the parent turns into that of the ternary compound and which ingredient lights up the zone-folded lines. Data: HSE06 phonons and Raman tensors (FHI-aims + phonopy), with the parent computed in the same CA (4-atom) and CH (8-atom) cells; Supplemental Material to “Zone-folding origin of the CuAu/chalcopyrite Raman splitting in zinc-blende- and wurtzite-derived ternary semiconductors”.</p>
+    <h1 id="page-h1">Zone-Folding Raman Explorer</h1>
   </header>
-
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tb-zf" aria-controls="tab-zf" aria-selected="true">Sec. 2: Zone Folding</button>
+    <button type="button" role="tab" id="tb-rs" aria-controls="tab-rs" aria-selected="false">Sec. 3: Raman Spectra of Oriented Samples</button>
+  </nav>
+    <p class="lede nol10n">ZnSe and ZnS turned into CuInSe₂ and CuInS₂ in the chalcopyrite (CH) or CuAu (CA) cell. Each slider moves one ingredient (Raman tensors, masses, force constants) from the parent value (0) to the value of the ternary compound (1), so you can follow how the Raman spectrum of the parent turns into that of the ternary compound and which ingredient lights up the zone-folded lines. Data: HSE06 phonons and Raman tensors (FHI-aims + phonopy), with the parent computed in the same CA (4-atom) and CH (8-atom) cells; Supplemental Material to “Understanding Raman spectra from zone-folding: chalcopyrite and CuAu phases of CuInSe₂ and CuInS₂”.</p>
+    <p class="lede nol10n" id="lede-rs" hidden>Polarized Raman spectra of CuInSe₂ and CuInS₂ single crystals or epitaxial films in the chalcopyrite (CH) and CuAu (CA) structures, from the HSE06 phonons and Raman tensors (FHI-aims and phonopy). Choose the face through which the light enters and compare two polarizations, one graph each, with the spectrum of a powder. Polar modes appear at the TO, LO or mixed frequency that belongs to the phonon wave vector of the chosen geometry. Click a mode line to see how the atoms move, together with the direction of the light and its polarization.</p>
+  <div class="tabpane" id="tab-zf" role="tabpanel" aria-labelledby="tb-zf">
   <div class="grid">
     <section class="panel controls" aria-label="Controls">
       <div class="sl" hidden>
@@ -181,6 +223,30 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
       <div class="inl" id="dend-row">
         <label for="n-dend">δ at slider 1</label><input type="number" id="n-dend" min="0" max="0.6" step="0.05" value="0.30">
         </div>
+      <div class="sl" id="geo-row">
+        <div class="inl"><label for="sel-geo">Scattering geometry</label>
+          <select id="sel-geo">
+            <option value="pow">powder, with long-range field (TO, LO and mixed modes)</option>
+            <option value="powto">powder, TO only (conventional 45a² + 7g²)</option>
+            <optgroup label="(001) face, light along z = c">
+              <option value="zxx">z(xx)z̄ — parallel along [100]</option>
+              <option value="zx1x1">z(x′x′)z̄ — parallel along [110]</option>
+              <option value="zxy">z(xy)z̄ — crossed, [100]/[010]</option>
+              <option value="zx1y1">z(x′y′)z̄ — crossed, [110]/[1̄10]</option>
+            </optgroup>
+            <optgroup label="(100) face, light along x">
+              <option value="xzz">x(zz)x̄ — parallel along c</option>
+              <option value="xyy">x(yy)x̄ — parallel along [010]</option>
+              <option value="xyz">x(yz)x̄ — crossed</option>
+            </optgroup>
+            <optgroup label="(112) face of CH = (111) of ZB">
+              <option value="f1par">parallel along [1̄10]</option>
+              <option value="f2par">parallel along [11̄2̄]</option>
+              <option value="fcr">crossed</option>
+            </optgroup>
+          </select></div>
+        <p class="hint" id="geo-hint">Backscattering on a single crystal: x, y, z are the cubic axes of the parent, z is the tetragonal c axis of CH and CA. The phonon wave vector is along the incident light, so the polar B₂ and E modes appear at their TO, LO or mixed frequencies (Born charges of the HSE06 files, experimental ε∞). Intensities stay in units of the orientation-averaged parent total.</p>
+      </div>
       <div class="inl"><label for="n-gam">Line width</label><input type="number" id="n-gam" min="1" max="12" step="0.5" value="4"><span>cm⁻¹ (FWHM)</span></div>
       <div class="inl"><label for="sel-shade">Shade the spectrum by</label>
         <select id="sel-shade"><option value="fold">zone folding (folded part)</option><option value="species">atoms that move (Cu, In, Se)</option><option value="tensor">atoms whose dχ/du makes the line</option></select></div>
@@ -201,7 +267,7 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
       <div class="legend" id="legend"></div>
       <div id="chart"></div>
       <div class="stats">
-        <div class="stat"><div class="v" id="st-fold">–</div><div class="k">folded-mode weight, in units of the ZnSe total</div></div>
+        <div class="stat"><div class="v" id="st-fold">–</div><div class="k">folded-mode weight, in units of the orientation-averaged ZnSe total</div></div>
         <div class="stat"><div class="v" id="st-share">–</div><div class="k">of the Raman weight sits in folded modes</div><div class="bar" id="bar"></div></div>
         <div class="stat"><div class="v" id="st-top">–</div><div class="k">strongest line <span id="st-lab"></span></div></div>
       </div>
@@ -247,6 +313,7 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
     <p class="k" id="vib-cap" style="margin-top:8px"></p>
   </section>
 
+
   <section class="panel" id="corner-panel">
     <details open id="corner-det">
       <summary id="corner-title">Each ingredient on its own: the eight corners of the cube</summary>
@@ -272,7 +339,7 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
       <summary>HSE06 (FHI-aims) data and limits</summary>
       <p>Source: HSE06 (ω = 0.20 Å⁻¹, α = 0.25) calculations with FHI-aims and phonopy, converted to Quantum ESPRESSO <code>.dyn</code> files: <code>ZnSe_CH.dyn</code> and <code>CuInSe2_CH.dyn</code> (8-atom chalcopyrite cell), <code>ZnSe_Au.dyn</code> and <code>CuInSe2_Au.dyn</code> (4-atom CuAu cell). The ZnSe end is computed directly in each supercell, so nothing is folded or rescaled. Each file gives the Γ force constants (Ry/bohr²), masses, positions and the dχ/du Raman tensors (finite differences of ε, Δ = 0.01 Å). The page runs the <code>dynmat.x</code> pipeline: acoustic sum rule, mass-weighted diagonalization, activity 45α² + 7β², Bose factor at 300 K and Lorentzians as in <code>make_spectrum_om.f90</code>. At all sliders = 1 (and 0) the frequencies agree with <code>dynmat.x</code> to 0.005 cm⁻¹ and the Raman activities to a few parts per million (check table above). With the ZnSe tensor, masses and forces, 100 % of the Raman weight sits in the ZnSe TO at 206.2 cm⁻¹ in both cells.</p>
       <p>Interpolation: masses (Zn → Cu on the Cu site, Zn → In on the In site), the full force-constant matrix and all dχ/du tensors mix linearly between the ZnSe file (0) and the CuInSe₂ file (1). The atom order and Cartesian frame are the same in both files of a cell. Relaxation (u, c/a, bond lengths) is contained in the force constants, so the dynamical-matrix slider also moves the structure in the ball-and-stick view. The path is not a physical trajectory.</p>
-      <p>Caveats: ε∞ in the <code>.dyn</code> files is experimental (8.6/8.7 for CuInSe₂, the CH value reused for CA; 5.75 for ZnSe) but enters only the LO–TO term, which is not used at q = 0, so the spectra do not depend on it. The k-point meshes of the dielectric calculations are not recorded in the files. No LO–TO splitting, no resonance. The Raman tensors are not forced to obey the acoustic sum rule unless you tick the box.</p>
+      <p>Caveats: ε∞ in the <code>.dyn</code> files is experimental (8.6/8.7 for CuInSe₂, the CH value reused for CA; 5.75 for ZnSe) and enters, together with the Born charges of the files, only the LO–TO term. It is used only for the single-crystal scattering geometries, where the phonon wave vector is along the incident light; the powder spectra do not depend on it. The k-point meshes of the dielectric calculations are not recorded in the files. In the single-crystal geometries the Raman tensors of the LO modes contain only the deformation-potential part ∂χ/∂u, not the electro-optic contribution of the macroscopic field, so LO intensities are approximate (frequencies and all A₁, B₁ and TO intensities are not affected). No resonance. The Raman tensors are not forced to obey the acoustic sum rule unless you tick the box.</p>
     </details>
   </section>
 
@@ -282,7 +349,7 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
       <p>Source: HSE06 (ω = 0.20 Å⁻¹, α = 0.25) calculations with FHI-aims and phonopy, converted to Quantum ESPRESSO <code>.dyn</code> files: <code>ZnS_CH.dyn</code> and <code>CuInS2_CH.dyn</code> (8-atom chalcopyrite cell), <code>ZnS_Au.dyn</code> and <code>CuInS2_Au.dyn</code> (4-atom CuAu cell). As for the selenides, ZnS is computed directly in each supercell (ideal zinc blende, a₀ = 5.419 Å, not relaxed in the supercell), with the same atom order as the CuInS₂ file of that cell. The page runs the same <code>dynmat.x</code> pipeline: acoustic sum rule, mass-weighted diagonalization, activity 45α² + 7β², Bose factor at 300 K, Lorentzians. At all sliders = 1 (and 0) the frequencies agree with <code>dynmat.x</code> to 0.005 cm⁻¹ and the Raman activities to a few parts per million (check table above). With the ZnS tensor, masses and forces, 100 % of the Raman weight sits in the ZnS TO at 275.7 cm⁻¹ (CH cell) or 275.5 cm⁻¹ (CA cell).</p>
       <p>The zone-edge ZnS levels of the two cells differ by up to 0.4 cm⁻¹ (for example 309.4 against 309.8 cm⁻¹), which reflects the different range of the force constants in the two phonopy supercells.</p>
       <p>Interpolation: masses (Zn → Cu on the Cu site, Zn → In on the In site), the full force-constant matrix and all dχ/du tensors mix linearly between the ZnS file (0) and the CuInS₂ file (1). Relaxation is contained in the force constants, so the dynamical-matrix slider also moves the structure in the ball-and-stick view. The path is not a physical trajectory.</p>
-      <p>Caveats: ε∞ in the <code>.dyn</code> files (6.64 for CuInS₂ in both cells, 5.1 for ZnS) enters only the LO–TO term, which is not used at q = 0. No LO–TO splitting, no resonance. The phonon-dispersion section is a ZnSe Keating model and is hidden for the sulfides.</p>
+      <p>Caveats: ε∞ in the <code>.dyn</code> files (6.64 for CuInS₂ in both cells, 5.1 for ZnS) enters, together with the Born charges, only the LO–TO term of the single-crystal scattering geometries; LO intensities there lack the electro-optic contribution. No resonance. The phonon-dispersion section is a ZnSe Keating model and is hidden for the sulfides.</p>
     </details>
   </section>
 
@@ -291,6 +358,72 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
   <section class="panel note" id="note-ai" hidden></section>
 
   <section class="panel note" id="note-kv" hidden></section>
+  </div>
+  <div class="tabpane" id="tab-rs" role="tabpanel" aria-labelledby="tb-rs" hidden>
+  <section class="panel nol10n" id="geo-panel" aria-label="Raman spectra on oriented samples">
+    <h2 style="margin:0;font-size:1rem" id="gp-title">Raman spectra on oriented samples (HSE06)</h2>
+    <p class="k" style="margin:4px 0 0">Backscattering from a single crystal or an epitaxial film for two polarizations, one graph each. Vertical lines mark the modes allowed in that geometry, colored by symmetry.</p>
+    <div class="gp-row">
+      <div class="seg" role="radiogroup" aria-label="Material" id="gp-mat"><button type="button" role="radio" aria-checked="true" data-mat="Se">CuInSe₂</button><button type="button" role="radio" aria-checked="false" data-mat="S">CuInS₂</button></div>
+      <div class="seg" role="radiogroup" aria-label="Structure" id="gp-kind"><button type="button" role="radio" aria-checked="false" data-k="CH">CH</button><button type="button" role="radio" aria-checked="false" data-k="CA">CA</button><button type="button" role="radio" aria-checked="true" data-k="BOTH">CH + CA</button></div>
+    </div>
+    <div class="gp-dir"><div class="gp-dirctl">
+    <div class="gp-row">
+      <span class="k">Light along:</span>
+      <span class="gp-pre" id="gp-pre"><button type="button" data-t="0" data-p="0">c axis, (001) face</button><button type="button" data-t="90" data-p="0">[100], (100) face</button><button type="button" data-t="90" data-p="45">[110], (110) face</button><button type="button" data-t="54.7356" data-p="45">[111], (112) face</button></span>
+    </div>
+    <div class="gp-row">
+      <span class="k">or any direction:</span>
+      <span class="gp-ang"><label for="gp-theta" class="k">polar angle θ from c [001]</label><input type="range" id="gp-theta" min="0" max="90" step="0.5" value="90"><input type="number" class="gp-num" id="gp-theta-n" min="0" max="90" step="0.5" aria-label="polar angle θ in degrees"><span class="k">°</span></span>
+      <span class="gp-ang"><label for="gp-phi" class="k">azimuth φ from [100] towards [010]</label><input type="range" id="gp-phi" min="0" max="360" step="0.5" value="0"><input type="number" class="gp-num" id="gp-phi-n" min="0" max="360" step="0.5" aria-label="azimuth φ in degrees"><span class="k">°</span></span>
+      <span class="k" id="gp-kvec"></span>
+    </div>
+    <div class="gp-row">
+      <span class="gp-ang"><label for="gp-psi" class="k">rotate the polarization by ψ</label><input type="range" id="gp-psi" min="0" max="180" step="0.5" value="0"><input type="number" class="gp-num" id="gp-psi-n" min="0" max="180" step="0.5" aria-label="polarization angle ψ in degrees"><span class="k">°</span></span>
+      <span class="k">(in the plane perpendicular to the light, from e ⊥ c towards c)</span>
+    </div>
+    </div>
+    <figure class="gp-skf"><canvas id="gp-sk" role="img" aria-label="Sketch of the crystal axes, the phonon wave vector q along the light and the two polarizations e1 and e2. Drag to rotate, double-click to reset."></canvas><figcaption id="gp-skl"></figcaption></figure>
+    </div>
+    <div id="gp-g0" class="gp-glab"></div>
+    <div id="gp-c0" class="gp-chart"></div>
+    <div id="gp-g1" class="gp-glab"></div>
+    <div id="gp-c1" class="gp-chart"></div>
+    <div id="gp-gp" class="gp-glab"></div>
+    <div id="gp-cp" class="gp-chart"></div>
+    <div class="legend" id="gp-legend" style="margin-top:8px"></div>
+    <details id="gp-more" style="margin-top:8px"><summary class="k" style="cursor:pointer">More options</summary>
+      <div class="gp-row">
+        <div class="inl"><label class="chk" for="gp-pow" style="align-items:center"><input type="checkbox" id="gp-pow" checked style="margin:0"> powder spectrum (separate graph)</label></div>
+        <div class="inl"><label class="chk" for="gp-sticks" style="align-items:center"><input type="checkbox" id="gp-sticks" checked style="margin:0"> mode lines</label></div>
+        <div class="inl"><label for="gp-y">Intensity scale</label><select id="gp-y"><option value="lin">linear</option><option value="sqrt">square root</option></select></div>
+        <div class="inl"><label for="gp-ori">CA domains</label><select id="gp-ori"><option value="par">c axis parallel to that of CH</option><option value="ip">c axis in the growth plane, along [100] or [010] (averaged)</option><option value="ipy">c axis in the growth plane, along [010] only</option></select></div>
+      </div>
+    </details>
+    <details id="gp-tab-det" style="margin-top:8px"><summary class="k" style="cursor:pointer">Line list for the two graphs</summary>
+      <div class="tblwrap" style="margin-top:6px"><table id="gp-tab"></table></div>
+    </details>
+    <details id="gp-porto" style="margin-top:8px"><summary class="k" style="cursor:pointer">How to read the geometry labels (Porto notation)</summary>
+      <p class="k" style="margin:6px 0 0">A geometry <b>k<sub>i</sub>(e<sub>i</sub> e<sub>s</sub>)k<sub>s</sub></b> gives, in the crystal axes, the direction of the incident light, its polarization, the polarization of the detected scattered light, and the direction of the scattered light; a bar means the negative direction. Example: <b>z(xx)z̄</b> is backscattering along the c axis (in along +z, out along −z), with incident and detected light both polarized along x. It measures the tensor component R<sub>xx</sub>, since a line has intensity ∝ |e<sub>s</sub>·R·e<sub>i</sub>|². z(xy)z̄ is the same with crossed polarizers (R<sub>xy</sub>), x(zz)x̄ is backscattering from a side face with light polarized along c (R<sub>zz</sub>). x, y, z are the cubic axes of the parent, z the tetragonal c axis; primes denote the in-plane diagonals, x′ = [110] and y′ = [1̄10]. For an A₁ tensor diag(a, a, b) the intensity is ∝ a² in z(xx)z̄, b² in x(zz)x̄ and 0 in crossed polarization. The phonon wave vector q = k<sub>i</sub> − k<sub>s</sub> is along the incident light, so in z(…)z̄ the polar B₂ modes (polarized along c) are longitudinal and appear at their LO frequencies, while in x(…)x̄ they are transverse (TO); for a tilted direction they are mixed.</p>
+    </details>
+    <p class="note" style="margin:8px 0 0" id="gp-note">The light (and the phonon wave vector q, in backscattering) points along θ, φ in the axes x = [100], y = [010], z = [001] of the conventional cell; the presets set these two angles (and ψ = 0). The two polarizations are perpendicular to the light: "perpendicular to c" (e ⊥ c) and "tilted towards c" (e in the plane of the light direction and the c axis), plus the crossed combination. For light along c (θ = 0), "perpendicular to c" is the direction at the angle φ + 90° from [100] in the (001) face, so φ rotates the polarization in that face. The angle ψ rotates both polarizations about the light, from "perpendicular to c" towards c; the crossed graph then uses the polarizations at ψ and ψ + 90°. Intensities: HSE06 end point, per formula unit, in units of the orientation-averaged CH A₁ line (as in Table IV of the paper); each line is a Lorentzian of the main line width whose peak height equals its intensity; thermal factor at 300 K. Polar modes appear at their TO, LO or mixed frequency for the phonon wave vector along the light (Born effective charges of the HSE06 files, experimental ε∞). Mode lines: modes with an intensity of at least 5×10⁻⁴ in that graph, colored by their D₂d symmetry (A₂ is silent), fainter for weaker lines; solid for CH, dotted for CA. Powder (third graph, scaled to its own maximum): orientation average for unpolarized backscattering, by default with the long-range field (240 directions of q), so that polar modes spread from TO to LO; "TO only" is the conventional 45α² + 7γ² average; the paper figures use the average with the long-range field; "both" draws the two together (TO only dashed). The two differ only for the polar B₂ and E modes. Mode lines in the powder graph: the Raman-active modes at their TO frequencies; shaded bands: the frequency range that each polar branch covers as the direction of q changes (TO, LO and mixed modes). Click a line or a band to see the phonon; for a band, it is shown for a direction of q where the branch has the clicked frequency. Not included: electro-optic and Fröhlich contributions to LO scattering, and resonance.</p>
+  </section>
+  <section class="panel nol10n" id="gv-panel" aria-label="Phonon of the clicked line">
+    <div class="tools" style="justify-content:space-between">
+      <h2 style="margin:0;font-size:1rem" id="gv-title">Phonon of the clicked line</h2>
+      <div class="tools"><span class="k">View</span><button type="button" class="btn" data-gv="k" aria-pressed="true" title="Look along the light: q points into the screen, c up">along q</button><button type="button" class="btn" data-gv="kp" aria-pressed="false" title="q vertical in the screen plane, the polarization horizontal">perpendicular to q</button><button type="button" class="btn" id="gv-rq" title="Rotate the crystal by 90° about q">rotate by π/2 around q</button><button type="button" class="btn" data-gv="obl" aria-pressed="false">oblique</button><button type="button" class="btn" data-gv="001" aria-pressed="false">along [001]</button><button type="button" class="btn" data-gv="100" aria-pressed="false">along [100]</button><button type="button" class="btn" data-gv="110" aria-pressed="false">along [110]</button>
+      <button type="button" class="btn" id="gv-play" aria-pressed="true">❚❚ Pause</button>
+      <label class="rng k">Amplitude <input type="range" id="gv-amp" min="0.05" max="0.8" step="0.01" value="0.6"></label>
+      <label class="chk k" for="gv-arrows" style="align-items:center"><input type="checkbox" id="gv-arrows" checked style="margin:0"> velocity arrows</label>
+      <label class="rng k">Arrow length <input type="range" id="gv-arrow" min="0.25" max="3" step="0.05" value="1"></label>
+      <label class="rng k">Speed <input type="range" id="gv-speed" min="0.2" max="2" step="0.05" value="1"></label>
+      <label class="chk k" for="gv-spin" style="align-items:center"><input type="checkbox" id="gv-spin" style="margin:0"> spin</label></div>
+    </div>
+    <p class="k" style="margin:4px 0 0">Click a mode line in either graph above to see its displacement pattern. The eigenvector is the one for the phonon wave vector of that geometry, so a polar mode is shown as the TO, LO or mixed mode that the graph measures. The sketch in the corner gives the axes x, y, z of the geometry labels, the phonon wave vector q (along the incident light, into the sample) and the polarization of the graph you clicked. Drag the structure to rotate it; a click on a view button or a change of the geometry sets the view again.</p>
+    <div class="vib" id="gv"></div>
+    <p class="k" id="gv-cap" style="margin-top:8px"></p>
+  </section>
+  </div>
 </div>
 
 <script>
@@ -632,10 +765,10 @@ function rNormsCR(kind, tens) {   // mean |dchi/du| (Frobenius norm of the 3x9 b
 // ---- HSE06 (FHI-aims + phonopy) endpoints, ZnSe and CuInSe2 computed in the same CA (4-atom) and CH (8-atom) cells ----
 // From ZnSe_CH.dyn / CuInSe2_CH.dyn and ZnSe_Au.dyn / CuInSe2_Au.dyn: force constants F (Ry/bohr^2, after ASR), dchi/du R (3N x 9), masses (amu).
 // Species order of types: [Cu site, In site, Se]. ref = dynmat.x levels of the CuInSe2 end [freq, degeneracy, summed Raman activity].
-const HSD_SE = {"CH":{"N":24,"types":[0,0,1,1,2,2,2,2],"mZ":[65.38,65.38,78.971],"mC":[63.546,114.818,78.971],"Z":{"F":[[0.12251553,0.0,-0.0,0.00422101,0.01236015,0.0,-0.01586363,0.0,-0.0,0.00422101,-0.01236015,-0.0,-0.02877348,0.02561221,0.02340367,-0.02877348,0.02561221,-0.02340367,-0.02877348,-0.02561221,-0.02340367,-0.02877348,-0.02561221,0.02340367],[0.0,0.12251553,-0.0,-0.01236015,0.00422101,-0.0,0.0,-0.01586363,-0.0,0.01236015,0.00422101,0.0,0.02561221,-0.02877348,-0.02340367,0.02561221,-0.02877348,0.02340367,-0.02561221,-0.02877348,-0.02340367,-0.02561221,-0.02877348,0.02340367],[-0.0,-0.0,0.12838833,-0.0,0.0,-0.02168535,-0.0,-0.0,0.03007629,0.0,-0.0,-0.02168535,0.02647788,-0.02647788,-0.02877348,-0.02647788,0.02647788,-0.02877348,-0.02647788,-0.02647788,-0.02877348,0.02647788,0.02647788,-0.02877348],[0.00422101,-0.01236015,-0.0,0.12251553,0.0,-0.0,0.00422101,0.01236015,0.0,-0.01586363,0.0,-0.0,-0.02877348,-0.02561221,-0.02340367,-0.02877348,-0.02561221,0.02340367,-0.02877348,0.02561221,-0.02340367,-0.02877348,0.02561221,0.02340367],[0.01236015,0.00422101,0.0,0.0,0.12251553,-0.0,-0.01236015,0.00422101,-0.0,0.0,-0.01586363,0.0,-0.02561221,-0.02877348,-0.02340367,-0.02561221,-0.02877348,0.02340367,0.02561221,-0.02877348,0.02340367,0.02561221,-0.02877348,-0.02340367],[0.0,-0.0,-0.02168535,-0.0,-0.0,0.12838833,-0.0,0.0,-0.02168535,-0.0,0.0,0.03007629,-0.02647788,-0.02647788,-0.02877348,0.02647788,0.02647788,-0.02877348,-0.02647788,0.02647788,-0.02877348,0.02647788,-0.02647788,-0.02877348],[-0.01586363,0.0,-0.0,0.00422101,-0.01236015,-0.0,0.12251553,0.0,-0.0,0.00422101,0.01236015,0.0,-0.02877348,0.02561221,-0.02340367,-0.02877348,0.02561221,0.02340367,-0.02877348,-0.02561221,0.02340367,-0.02877348,-0.02561221,-0.02340367],[0.0,-0.01586363,-0.0,0.01236015,0.00422101,0.0,0.0,0.12251553,-0.0,-0.01236015,0.00422101,-0.0,0.02561221,-0.02877348,0.02340367,0.02561221,-0.02877348,-0.02340367,-0.02561221,-0.02877348,0.02340367,-0.02561221,-0.02877348,-0.02340367],[-0.0,-0.0,0.03007629,0.0,-0.0,-0.02168535,-0.0,-0.0,0.12838833,-0.0,0.0,-0.02168535,-0.02647788,0.02647788,-0.02877348,0.02647788,-0.02647788,-0.02877348,0.02647788,0.02647788,-0.02877348,-0.02647788,-0.02647788,-0.02877348],[0.00422101,0.01236015,0.0,-0.01586363,0.0,-0.0,0.00422101,-0.01236015,-0.0,0.12251553,0.0,-0.0,-0.02877348,-0.02561221,0.02340367,-0.02877348,-0.02561221,-0.02340367,-0.02877348,0.02561221,0.02340367,-0.02877348,0.02561221,-0.02340367],[-0.01236015,0.00422101,-0.0,0.0,-0.01586363,0.0,0.01236015,0.00422101,0.0,0.0,0.12251553,0.0,-0.02561221,-0.02877348,0.02340367,-0.02561221,-0.02877348,-0.02340367,0.02561221,-0.02877348,-0.02340367,0.02561221,-0.02877348,0.02340367],[-0.0,0.0,-0.02168535,-0.0,0.0,0.03007629,0.0,-0.0,-0.02168535,-0.0,0.0,0.12838833,0.02647788,0.02647788,-0.02877348,-0.02647788,-0.02647788,-0.02877348,0.02647788,-0.02647788,-0.02877348,-0.02647788,0.02647788,-0.02877348],[-0.02877348,0.02561221,0.02647788,-0.02877348,-0.02561221,-0.02647788,-0.02877348,0.02561221,-0.02647788,-0.02877348,-0.02561221,0.02647788,0.17709026,-0.0,-0.0,-0.03090906,0.0,-0.0,-0.01554364,-0.0059994,-0.0,-0.01554364,0.0059994,-0.0],[0.02561221,-0.02877348,-0.02647788,-0.02561221,-0.02877348,-0.02647788,0.02561221,-0.02877348,0.02647788,-0.02561221,-0.02877348,0.02647788,-0.0,0.17709026,-0.0,0.0,-0.03090906,0.0,0.0059994,-0.01554364,-0.0,-0.0059994,-0.01554364,0.0],[0.02340367,-0.02340367,-0.02877348,-0.02340367,-0.02340367,-0.02877348,-0.02340367,0.02340367,-0.02877348,0.02340367,0.02340367,-0.02877348,-0.0,-0.0,0.17918457,-0.0,0.0,-0.00763107,-0.0,0.0,-0.02822979,-0.0,0.0,-0.02822979],[-0.02877348,0.02561221,-0.02647788,-0.02877348,-0.02561221,0.02647788,-0.02877348,0.02561221,0.02647788,-0.02877348,-0.02561221,-0.02647788,-0.03090906,0.0,-0.0,0.17709026,0.0,-0.0,-0.01554364,0.0059994,-0.0,-0.01554364,-0.0059994,-0.0],[0.02561221,-0.02877348,0.02647788,-0.02561221,-0.02877348,0.02647788,0.02561221,-0.02877348,-0.02647788,-0.02561221,-0.02877348,-0.02647788,0.0,-0.03090906,0.0,0.0,0.17709026,-0.0,-0.0059994,-0.01554364,0.0,0.0059994,-0.01554364,0.0],[-0.02340367,0.02340367,-0.02877348,0.02340367,0.02340367,-0.02877348,0.02340367,-0.02340367,-0.02877348,-0.02340367,-0.02340367,-0.02877348,-0.0,0.0,-0.00763107,-0.0,-0.0,0.17918457,-0.0,0.0,-0.02822979,-0.0,0.0,-0.02822979],[-0.02877348,-0.02561221,-0.02647788,-0.02877348,0.02561221,-0.02647788,-0.02877348,-0.02561221,0.02647788,-0.02877348,0.02561221,0.02647788,-0.01554364,0.0059994,-0.0,-0.01554364,-0.0059994,-0.0,0.17709026,0.0,0.0,-0.03090906,-0.0,-0.0],[-0.02561221,-0.02877348,-0.02647788,0.02561221,-0.02877348,0.02647788,-0.02561221,-0.02877348,0.02647788,0.02561221,-0.02877348,-0.02647788,-0.0059994,-0.01554364,0.0,0.0059994,-0.01554364,0.0,0.0,0.17709026,-0.0,-0.0,-0.03090906,0.0],[-0.02340367,-0.02340367,-0.02877348,-0.02340367,0.02340367,-0.02877348,0.02340367,0.02340367,-0.02877348,0.02340367,-0.02340367,-0.02877348,-0.0,-0.0,-0.02822979,-0.0,0.0,-0.02822979,0.0,-0.0,0.17918457,-0.0,0.0,-0.00763107],[-0.02877348,-0.02561221,0.02647788,-0.02877348,0.02561221,0.02647788,-0.02877348,-0.02561221,-0.02647788,-0.02877348,0.02561221,-0.02647788,-0.01554364,-0.0059994,-0.0,-0.01554364,0.0059994,-0.0,-0.03090906,-0.0,-0.0,0.17709026,0.0,-0.0],[-0.02561221,-0.02877348,0.02647788,0.02561221,-0.02877348,-0.02647788,-0.02561221,-0.02877348,-0.02647788,0.02561221,-0.02877348,0.02647788,0.0059994,-0.01554364,0.0,-0.0059994,-0.01554364,0.0,-0.0,-0.03090906,0.0,0.0,0.17709026,-0.0],[0.02340367,0.02340367,-0.02877348,0.02340367,-0.02340367,-0.02877348,-0.02340367,-0.02340367,-0.02877348,-0.02340367,0.02340367,-0.02877348,-0.0,0.0,-0.02822979,-0.0,0.0,-0.02822979,-0.0,0.0,-0.00763107,-0.0,-0.0,0.17918457]],"R":[[0.0,0.0,0.0,0.0,0.0,0.825267,0.0,0.825267,0.0],[0.0,0.0,0.825267,0.0,0.0,0.0,0.825267,0.0,0.0],[0.0,0.835787,0.0,0.835787,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.825267,0.0,0.825267,0.0],[0.0,0.0,0.825267,0.0,0.0,0.0,0.825267,0.0,0.0],[0.0,0.835787,0.0,0.835787,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.825267,0.0,0.825267,0.0],[0.0,0.0,0.825267,0.0,0.0,0.0,0.825267,0.0,0.0],[0.0,0.835787,0.0,0.835787,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.825267,0.0,0.825267,0.0],[0.0,0.0,0.825267,0.0,0.0,0.0,0.825267,0.0,0.0],[0.0,0.835787,0.0,0.835787,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.82425,0.0,-0.82425,0.0],[0.0,0.0,-0.82425,0.0,0.0,0.0,-0.82425,0.0,0.0],[0.0,-0.835813,0.0,-0.835813,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.82425,0.0,-0.82425,0.0],[0.0,0.0,-0.82425,0.0,0.0,0.0,-0.82425,0.0,0.0],[0.0,-0.835813,0.0,-0.835813,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.82425,0.0,-0.82425,0.0],[0.0,0.0,-0.82425,0.0,0.0,0.0,-0.82425,0.0,0.0],[0.0,-0.835813,0.0,-0.835813,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.82425,0.0,-0.82425,0.0],[0.0,0.0,-0.82425,0.0,0.0,0.0,-0.82425,0.0,0.0],[0.0,-0.835813,0.0,-0.835813,0.0,0.0,0.0,0.0,0.0]]},"C":{"F":[[0.06525673,0.0,-0.0,0.00140304,0.00379554,-0.0,-0.00984128,0.00030017,-0.0,0.00203987,-0.00876889,0.0,-0.01047534,0.01649,0.0159311,-0.01047534,0.01649,-0.0159311,-0.01895384,-0.0141533,-0.01791154,-0.01895384,-0.0141533,0.01791154],[0.0,0.06525673,-0.0,-0.00379554,0.00140304,-0.0,-0.00030017,-0.00984128,0.0,0.00876889,0.00203987,0.0,0.0141533,-0.01895384,-0.01791154,0.0141533,-0.01895384,0.01791154,-0.01649,-0.01047534,-0.0159311,-0.01649,-0.01047534,0.0159311],[-0.0,-0.0,0.07449929,-0.0,-0.0,-0.00508043,0.0,0.0,0.01691933,0.0,0.0,-0.01227323,0.01496211,-0.019223,-0.01851624,-0.01496211,0.019223,-0.01851624,-0.019223,-0.01496211,-0.01851624,0.019223,0.01496211,-0.01851624],[0.00140304,-0.00379554,-0.0,0.06525673,0.0,-0.0,0.00203987,0.00876889,0.0,-0.00984128,-0.00030017,-0.0,-0.01047534,-0.01649,-0.0159311,-0.01047534,-0.01649,0.0159311,-0.01895384,0.0141533,-0.01791154,-0.01895384,0.0141533,0.01791154],[0.00379554,0.00140304,-0.0,0.0,0.06525673,0.0,-0.00876889,0.00203987,-0.0,0.00030017,-0.00984128,-0.0,-0.0141533,-0.01895384,-0.01791154,-0.0141533,-0.01895384,0.01791154,0.01649,-0.01047534,0.0159311,0.01649,-0.01047534,-0.0159311],[-0.0,-0.0,-0.00508043,-0.0,0.0,0.07449929,0.0,-0.0,-0.01227323,0.0,0.0,0.01691933,-0.01496211,-0.019223,-0.01851624,0.01496211,0.019223,-0.01851624,-0.019223,0.01496211,-0.01851624,0.019223,-0.01496211,-0.01851624],[-0.00984128,-0.00030017,0.0,0.00203987,-0.00876889,0.0,0.17331394,-0.0,-0.0,0.00323881,0.01954863,0.0,-0.05045983,0.03527725,-0.03371724,-0.05045983,0.03527725,0.03371724,-0.03391584,-0.04051691,0.03029537,-0.03391584,-0.04051691,-0.03029537],[0.00030017,-0.00984128,0.0,0.00876889,0.00203987,-0.0,-0.0,0.17331394,0.0,-0.01954863,0.00323881,0.0,0.04051691,-0.03391584,0.03029537,0.04051691,-0.03391584,-0.03029537,-0.03527725,-0.05045983,0.03371724,-0.03527725,-0.05045983,-0.03371724],[-0.0,0.0,0.01691933,0.0,-0.0,-0.01227323,-0.0,0.0,0.17013227,0.0,0.0,-0.04000697,-0.03922674,0.03335874,-0.03369285,0.03922674,-0.03335874,-0.03369285,0.03335874,0.03922674,-0.03369285,-0.03335874,-0.03922674,-0.03369285],[0.00203987,0.00876889,0.0,-0.00984128,0.00030017,0.0,0.00323881,-0.01954863,0.0,0.17331394,0.0,-0.0,-0.05045983,-0.03527725,0.03371724,-0.05045983,-0.03527725,-0.03371724,-0.03391584,0.04051691,0.03029537,-0.03391584,0.04051691,-0.03029537],[-0.00876889,0.00203987,0.0,-0.00030017,-0.00984128,0.0,0.01954863,0.00323881,0.0,0.0,0.17331394,-0.0,-0.04051691,-0.03391584,0.03029537,-0.04051691,-0.03391584,-0.03029537,0.03527725,-0.05045983,-0.03371724,0.03527725,-0.05045983,0.03371724],[0.0,0.0,-0.01227323,-0.0,-0.0,0.01691933,0.0,0.0,-0.04000697,-0.0,-0.0,0.17013227,0.03922674,0.03335874,-0.03369285,-0.03922674,-0.03335874,-0.03369285,0.03335874,-0.03922674,-0.03369285,-0.03335874,0.03922674,-0.03369285],[-0.01047534,0.0141533,0.01496211,-0.01047534,-0.0141533,-0.01496211,-0.05045983,0.04051691,-0.03922674,-0.05045983,-0.04051691,0.03922674,0.16978082,0.0,-0.0,-0.02145986,0.0,-0.0,-0.01322531,-0.00577263,0.00122445,-0.01322531,0.00577263,-0.00122445],[0.01649,-0.01895384,-0.019223,-0.01649,-0.01895384,-0.019223,0.03527725,-0.03391584,0.03335874,-0.03527725,-0.03391584,0.03335874,0.0,0.1592456,-0.0265399,0.0,-0.02705562,0.00067644,0.00392151,-0.01322531,-0.00120412,-0.00392151,-0.01322531,-0.00120412],[0.0159311,-0.01791154,-0.01851624,-0.0159311,-0.01791154,-0.01851624,-0.03371724,0.03029537,-0.03369285,0.03371724,0.03029537,-0.03369285,-0.0,-0.0265399,0.16232374,-0.0,-0.00067644,-0.00812768,-0.00120412,0.00122445,-0.02488894,0.00120412,0.00122445,-0.02488894],[-0.01047534,0.0141533,-0.01496211,-0.01047534,-0.0141533,0.01496211,-0.05045983,0.04051691,0.03922674,-0.05045983,-0.04051691,-0.03922674,-0.02145986,0.0,-0.0,0.16978082,0.0,-0.0,-0.01322531,0.00577263,0.00122445,-0.01322531,-0.00577263,-0.00122445],[0.01649,-0.01895384,0.019223,-0.01649,-0.01895384,0.019223,0.03527725,-0.03391584,-0.03335874,-0.03527725,-0.03391584,-0.03335874,0.0,-0.02705562,-0.00067644,0.0,0.1592456,0.0265399,-0.00392151,-0.01322531,0.00120412,0.00392151,-0.01322531,0.00120412],[-0.0159311,0.01791154,-0.01851624,0.0159311,0.01791154,-0.01851624,0.03371724,-0.03029537,-0.03369285,-0.03371724,-0.03029537,-0.03369285,-0.0,0.00067644,-0.00812768,-0.0,0.0265399,0.16232374,-0.00120412,-0.00122445,-0.02488894,0.00120412,-0.00122445,-0.02488894],[-0.01895384,-0.01649,-0.019223,-0.01895384,0.01649,-0.019223,-0.03391584,-0.03527725,0.03335874,-0.03391584,0.03527725,0.03335874,-0.01322531,0.00392151,-0.00120412,-0.01322531,-0.00392151,-0.00120412,0.1592456,0.0,-0.0265399,-0.02705562,0.0,0.00067644],[-0.0141533,-0.01047534,-0.01496211,0.0141533,-0.01047534,0.01496211,-0.04051691,-0.05045983,0.03922674,0.04051691,-0.05045983,-0.03922674,-0.00577263,-0.01322531,0.00122445,0.00577263,-0.01322531,-0.00122445,0.0,0.16978082,-0.0,0.0,-0.02145986,0.0],[-0.01791154,-0.0159311,-0.01851624,-0.01791154,0.0159311,-0.01851624,0.03029537,0.03371724,-0.03369285,0.03029537,-0.03371724,-0.03369285,0.00122445,-0.00120412,-0.02488894,0.00122445,0.00120412,-0.02488894,-0.0265399,-0.0,0.16232374,-0.00067644,-0.0,-0.00812768],[-0.01895384,-0.01649,0.019223,-0.01895384,0.01649,0.019223,-0.03391584,-0.03527725,-0.03335874,-0.03391584,0.03527725,-0.03335874,-0.01322531,-0.00392151,0.00120412,-0.01322531,0.00392151,0.00120412,-0.02705562,0.0,-0.00067644,0.1592456,0.0,0.0265399],[-0.0141533,-0.01047534,0.01496211,0.0141533,-0.01047534,-0.01496211,-0.04051691,-0.05045983,-0.03922674,0.04051691,-0.05045983,0.03922674,0.00577263,-0.01322531,0.00122445,-0.00577263,-0.01322531,-0.00122445,0.0,-0.02145986,-0.0,0.0,0.16978082,0.0],[0.01791154,0.0159311,-0.01851624,0.01791154,-0.0159311,-0.01851624,-0.03029537,-0.03371724,-0.03369285,-0.03029537,0.03371724,-0.03369285,-0.00122445,-0.00120412,-0.02488894,-0.00122445,0.00120412,-0.02488894,0.00067644,0.0,-0.00812768,0.0265399,0.0,0.16232374]],"R":[[0.0,0.0,-0.885186,0.0,0.0,5.152898,-0.885186,5.152898,0.0],[0.0,0.0,5.152898,0.0,0.0,0.885186,5.152898,0.885186,0.0],[-0.991805,10.750845,0.0,10.750845,0.991805,0.0,0.0,0.0,0.0],[0.0,0.0,0.885186,0.0,0.0,5.152898,0.885186,5.152898,0.0],[0.0,0.0,5.152898,0.0,0.0,-0.885186,5.152898,-0.885186,0.0],[0.991805,10.750845,0.0,10.750845,-0.991805,0.0,0.0,0.0,0.0],[0.0,0.0,1.366726,0.0,0.0,0.958459,1.366726,0.958459,0.0],[0.0,0.0,0.958459,0.0,0.0,-1.366726,0.958459,-1.366726,0.0],[0.162122,-3.605843,0.0,-3.605843,-0.162122,0.0,0.0,0.0,0.0],[0.0,0.0,-1.366726,0.0,0.0,0.958459,-1.366726,0.958459,0.0],[0.0,0.0,0.958459,0.0,0.0,1.366726,0.958459,1.366726,0.0],[-0.162122,-3.605843,0.0,-3.605843,0.162122,0.0,0.0,0.0,0.0],[-42.974239,0.0,0.0,0.0,-28.927643,-2.941352,0.0,-2.941352,-25.375265],[0.0,-15.973916,-3.170004,-15.973916,0.0,0.0,-3.170004,0.0,0.0],[0.0,-3.572501,-15.057858,-3.572501,0.0,0.0,-15.057858,0.0,0.0],[42.974239,0.0,0.0,0.0,28.927643,-2.941352,0.0,-2.941352,25.375265],[0.0,15.973916,-3.170004,15.973916,0.0,0.0,-3.170004,0.0,0.0],[0.0,-3.572501,15.057858,-3.572501,0.0,0.0,15.057858,0.0,0.0],[0.0,-15.973916,0.0,-15.973916,0.0,-3.170004,0.0,-3.170004,0.0],[-28.927643,0.0,-2.941352,0.0,-42.974239,0.0,-2.941352,0.0,-25.375265],[0.0,-3.572501,0.0,-3.572501,0.0,-15.057858,0.0,-15.057858,0.0],[0.0,15.973916,0.0,15.973916,0.0,-3.170004,0.0,-3.170004,0.0],[28.927643,0.0,-2.941352,0.0,42.974239,0.0,-2.941352,0.0,25.375265],[0.0,-3.572501,0.0,-3.572501,0.0,15.057858,0.0,15.057858,0.0]]},"ref":[[57.21,2,3.2496],[66.3,1,3.6034],[75.13,2,22.1398],[78.0,1,9.5048],[132.8,2,12.392],[151.21,1,6.4472],[165.9,1,0.0],[173.39,1,2436.1921],[173.68,2,174.8414],[174.53,1,159.9684],[190.94,1,0.0],[203.89,2,8.7278],[210.2,2,77.8922],[210.95,1,202.567],[213.79,1,37.1757]]},"CA":{"N":12,"types":[0,1,2,2],"mZ":[65.38,65.38,78.971],"mC":[63.546,114.818,78.971],"Z":{"F":[[0.1066153,0.0,0.0,0.00848028,0.0,0.0,-0.10872636,-0.0,-0.0,-0.00636922,-0.0,0.0],[0.0,0.1066153,-0.0,0.0,0.00848028,-0.0,-0.0,-0.00636922,-0.0,-0.0,-0.10872636,0.0],[0.0,-0.0,0.15856684,0.0,-0.0,-0.04347126,-0.0,-0.0,-0.05754779,0.0,0.0,-0.05754779],[0.00848028,0.0,0.0,0.1066153,0.0,0.0,-0.00636922,-0.0,0.0,-0.10872636,-0.0,-0.0],[0.0,0.00848028,-0.0,0.0,0.1066153,-0.0,-0.0,-0.10872636,0.0,-0.0,-0.00636922,-0.0],[0.0,-0.0,-0.04347126,0.0,-0.0,0.15856684,0.0,0.0,-0.05754779,-0.0,-0.0,-0.05754779],[-0.10872636,-0.0,-0.0,-0.00636922,-0.0,0.0,0.14605219,0.0,0.0,-0.03095661,0.0,0.0],[-0.0,-0.00636922,-0.0,-0.0,-0.10872636,0.0,0.0,0.14605219,-0.0,0.0,-0.03095661,-0.0],[-0.0,-0.0,-0.05754779,0.0,0.0,-0.05754779,0.0,-0.0,0.171628,0.0,-0.0,-0.05653242],[-0.00636922,-0.0,0.0,-0.10872636,-0.0,-0.0,-0.03095661,0.0,0.0,0.14605219,0.0,0.0],[-0.0,-0.10872636,0.0,-0.0,-0.00636922,-0.0,0.0,-0.03095661,-0.0,0.0,0.14605219,-0.0],[0.0,0.0,-0.05754779,-0.0,-0.0,-0.05754779,0.0,-0.0,-0.05653242,0.0,-0.0,0.171628]],"R":[[0.0,0.0,0.849995,0.0,0.0,0.0,0.849995,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.849995,0.0,-0.849995,0.0],[0.829836,0.0,0.0,0.0,-0.829836,0.0,0.0,0.0,0.0],[0.0,0.0,0.849995,0.0,0.0,0.0,0.849995,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.849995,0.0,-0.849995,0.0],[0.829836,0.0,0.0,0.0,-0.829836,0.0,0.0,0.0,0.0],[0.0,0.0,-0.850063,0.0,0.0,0.0,-0.850063,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.850063,0.0,0.850063,0.0],[-0.83002,0.0,0.0,0.0,0.83002,0.0,0.0,0.0,0.0],[0.0,0.0,-0.850063,0.0,0.0,0.0,-0.850063,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.850063,0.0,0.850063,0.0],[-0.83002,0.0,0.0,0.0,0.83002,0.0,0.0,0.0,0.0]]},"C":{"F":[[0.07062885,-0.0,-0.0,0.00478318,0.0,0.0,-0.07637411,0.0,0.0,0.00096208,-0.0,0.0],[-0.0,0.07062885,0.0,-0.0,0.00478318,-0.0,0.0,0.00096208,0.0,-0.0,-0.07637411,-0.0],[-0.0,0.0,0.06723733,0.0,-0.0,-0.02719083,-0.0,0.0,-0.02002325,0.0,0.0,-0.02002325],[0.00478318,-0.0,0.0,0.12741227,0.0,-0.0,-0.00116824,-0.0,-0.0,-0.13102721,-0.0,0.0],[0.0,0.00478318,-0.0,0.0,0.12741227,0.0,0.0,-0.13102721,-0.0,-0.0,-0.00116824,0.0],[0.0,-0.0,-0.02719083,-0.0,0.0,0.24189327,-0.0,-0.0,-0.10735122,0.0,0.0,-0.10735122],[-0.07637411,0.0,-0.0,-0.00116824,0.0,-0.0,0.10595901,-0.0,0.0,-0.02841666,-0.0,-0.0],[0.0,0.00096208,0.0,-0.0,-0.13102721,-0.0,-0.0,0.15848179,-0.0,0.0,-0.02841666,0.0],[0.0,0.0,-0.02002325,-0.0,-0.0,-0.10735122,0.0,-0.0,0.16642614,-0.0,-0.0,-0.03905167],[0.00096208,-0.0,0.0,-0.13102721,-0.0,0.0,-0.02841666,0.0,-0.0,0.15848179,0.0,-0.0],[-0.0,-0.07637411,0.0,-0.0,-0.00116824,0.0,-0.0,-0.02841666,-0.0,0.0,0.10595901,-0.0],[0.0,-0.0,-0.02002325,0.0,0.0,-0.10735122,-0.0,0.0,-0.03905167,-0.0,-0.0,0.16642614]],"R":[[0.0,0.0,12.612086,0.0,0.0,0.0,12.612086,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-12.612086,0.0,-12.612086,0.0],[0.427397,0.0,0.0,0.0,-0.427397,0.0,0.0,0.0,0.0],[0.0,0.0,-6.484521,0.0,0.0,0.0,-6.484521,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,6.484521,0.0,6.484521,0.0],[-4.006889,0.0,0.0,0.0,4.006889,0.0,0.0,0.0,0.0],[0.0,0.0,-22.284454,0.0,0.0,0.0,-22.284454,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-16.15689,0.0,-16.15689,0.0],[-28.776751,0.0,0.0,0.0,-32.356243,0.0,0.0,0.0,-43.308096],[0.0,0.0,16.15689,0.0,0.0,0.0,16.15689,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,22.284454,0.0,22.284454,0.0],[32.356243,0.0,0.0,0.0,28.776751,0.0,0.0,0.0,43.308096]]},"ref":[[53.97,2,10.1334],[131.28,1,0.0851],[173.46,2,240.0424],[185.41,1,1410.0403],[201.47,2,273.2826],[214.22,1,4.6153]]}};
+const HSD_SE = {"CH":{"N":24,"types":[0,0,1,1,2,2,2,2],"mZ":[65.38,65.38,78.971],"mC":[63.546,114.818,78.971],"Z":{"F":[[0.12251553,0.0,-0.0,0.00422101,0.01236015,0.0,-0.01586363,0.0,-0.0,0.00422101,-0.01236015,-0.0,-0.02877348,0.02561221,0.02340367,-0.02877348,0.02561221,-0.02340367,-0.02877348,-0.02561221,-0.02340367,-0.02877348,-0.02561221,0.02340367],[0.0,0.12251553,-0.0,-0.01236015,0.00422101,-0.0,0.0,-0.01586363,-0.0,0.01236015,0.00422101,0.0,0.02561221,-0.02877348,-0.02340367,0.02561221,-0.02877348,0.02340367,-0.02561221,-0.02877348,-0.02340367,-0.02561221,-0.02877348,0.02340367],[-0.0,-0.0,0.12838833,-0.0,0.0,-0.02168535,-0.0,-0.0,0.03007629,0.0,-0.0,-0.02168535,0.02647788,-0.02647788,-0.02877348,-0.02647788,0.02647788,-0.02877348,-0.02647788,-0.02647788,-0.02877348,0.02647788,0.02647788,-0.02877348],[0.00422101,-0.01236015,-0.0,0.12251553,0.0,-0.0,0.00422101,0.01236015,0.0,-0.01586363,0.0,-0.0,-0.02877348,-0.02561221,-0.02340367,-0.02877348,-0.02561221,0.02340367,-0.02877348,0.02561221,-0.02340367,-0.02877348,0.02561221,0.02340367],[0.01236015,0.00422101,0.0,0.0,0.12251553,-0.0,-0.01236015,0.00422101,-0.0,0.0,-0.01586363,0.0,-0.02561221,-0.02877348,-0.02340367,-0.02561221,-0.02877348,0.02340367,0.02561221,-0.02877348,0.02340367,0.02561221,-0.02877348,-0.02340367],[0.0,-0.0,-0.02168535,-0.0,-0.0,0.12838833,-0.0,0.0,-0.02168535,-0.0,0.0,0.03007629,-0.02647788,-0.02647788,-0.02877348,0.02647788,0.02647788,-0.02877348,-0.02647788,0.02647788,-0.02877348,0.02647788,-0.02647788,-0.02877348],[-0.01586363,0.0,-0.0,0.00422101,-0.01236015,-0.0,0.12251553,0.0,-0.0,0.00422101,0.01236015,0.0,-0.02877348,0.02561221,-0.02340367,-0.02877348,0.02561221,0.02340367,-0.02877348,-0.02561221,0.02340367,-0.02877348,-0.02561221,-0.02340367],[0.0,-0.01586363,-0.0,0.01236015,0.00422101,0.0,0.0,0.12251553,-0.0,-0.01236015,0.00422101,-0.0,0.02561221,-0.02877348,0.02340367,0.02561221,-0.02877348,-0.02340367,-0.02561221,-0.02877348,0.02340367,-0.02561221,-0.02877348,-0.02340367],[-0.0,-0.0,0.03007629,0.0,-0.0,-0.02168535,-0.0,-0.0,0.12838833,-0.0,0.0,-0.02168535,-0.02647788,0.02647788,-0.02877348,0.02647788,-0.02647788,-0.02877348,0.02647788,0.02647788,-0.02877348,-0.02647788,-0.02647788,-0.02877348],[0.00422101,0.01236015,0.0,-0.01586363,0.0,-0.0,0.00422101,-0.01236015,-0.0,0.12251553,0.0,-0.0,-0.02877348,-0.02561221,0.02340367,-0.02877348,-0.02561221,-0.02340367,-0.02877348,0.02561221,0.02340367,-0.02877348,0.02561221,-0.02340367],[-0.01236015,0.00422101,-0.0,0.0,-0.01586363,0.0,0.01236015,0.00422101,0.0,0.0,0.12251553,0.0,-0.02561221,-0.02877348,0.02340367,-0.02561221,-0.02877348,-0.02340367,0.02561221,-0.02877348,-0.02340367,0.02561221,-0.02877348,0.02340367],[-0.0,0.0,-0.02168535,-0.0,0.0,0.03007629,0.0,-0.0,-0.02168535,-0.0,0.0,0.12838833,0.02647788,0.02647788,-0.02877348,-0.02647788,-0.02647788,-0.02877348,0.02647788,-0.02647788,-0.02877348,-0.02647788,0.02647788,-0.02877348],[-0.02877348,0.02561221,0.02647788,-0.02877348,-0.02561221,-0.02647788,-0.02877348,0.02561221,-0.02647788,-0.02877348,-0.02561221,0.02647788,0.17709026,-0.0,-0.0,-0.03090906,0.0,-0.0,-0.01554364,-0.0059994,-0.0,-0.01554364,0.0059994,-0.0],[0.02561221,-0.02877348,-0.02647788,-0.02561221,-0.02877348,-0.02647788,0.02561221,-0.02877348,0.02647788,-0.02561221,-0.02877348,0.02647788,-0.0,0.17709026,-0.0,0.0,-0.03090906,0.0,0.0059994,-0.01554364,-0.0,-0.0059994,-0.01554364,0.0],[0.02340367,-0.02340367,-0.02877348,-0.02340367,-0.02340367,-0.02877348,-0.02340367,0.02340367,-0.02877348,0.02340367,0.02340367,-0.02877348,-0.0,-0.0,0.17918457,-0.0,0.0,-0.00763107,-0.0,0.0,-0.02822979,-0.0,0.0,-0.02822979],[-0.02877348,0.02561221,-0.02647788,-0.02877348,-0.02561221,0.02647788,-0.02877348,0.02561221,0.02647788,-0.02877348,-0.02561221,-0.02647788,-0.03090906,0.0,-0.0,0.17709026,0.0,-0.0,-0.01554364,0.0059994,-0.0,-0.01554364,-0.0059994,-0.0],[0.02561221,-0.02877348,0.02647788,-0.02561221,-0.02877348,0.02647788,0.02561221,-0.02877348,-0.02647788,-0.02561221,-0.02877348,-0.02647788,0.0,-0.03090906,0.0,0.0,0.17709026,-0.0,-0.0059994,-0.01554364,0.0,0.0059994,-0.01554364,0.0],[-0.02340367,0.02340367,-0.02877348,0.02340367,0.02340367,-0.02877348,0.02340367,-0.02340367,-0.02877348,-0.02340367,-0.02340367,-0.02877348,-0.0,0.0,-0.00763107,-0.0,-0.0,0.17918457,-0.0,0.0,-0.02822979,-0.0,0.0,-0.02822979],[-0.02877348,-0.02561221,-0.02647788,-0.02877348,0.02561221,-0.02647788,-0.02877348,-0.02561221,0.02647788,-0.02877348,0.02561221,0.02647788,-0.01554364,0.0059994,-0.0,-0.01554364,-0.0059994,-0.0,0.17709026,0.0,0.0,-0.03090906,-0.0,-0.0],[-0.02561221,-0.02877348,-0.02647788,0.02561221,-0.02877348,0.02647788,-0.02561221,-0.02877348,0.02647788,0.02561221,-0.02877348,-0.02647788,-0.0059994,-0.01554364,0.0,0.0059994,-0.01554364,0.0,0.0,0.17709026,-0.0,-0.0,-0.03090906,0.0],[-0.02340367,-0.02340367,-0.02877348,-0.02340367,0.02340367,-0.02877348,0.02340367,0.02340367,-0.02877348,0.02340367,-0.02340367,-0.02877348,-0.0,-0.0,-0.02822979,-0.0,0.0,-0.02822979,0.0,-0.0,0.17918457,-0.0,0.0,-0.00763107],[-0.02877348,-0.02561221,0.02647788,-0.02877348,0.02561221,0.02647788,-0.02877348,-0.02561221,-0.02647788,-0.02877348,0.02561221,-0.02647788,-0.01554364,-0.0059994,-0.0,-0.01554364,0.0059994,-0.0,-0.03090906,-0.0,-0.0,0.17709026,0.0,-0.0],[-0.02561221,-0.02877348,0.02647788,0.02561221,-0.02877348,-0.02647788,-0.02561221,-0.02877348,-0.02647788,0.02561221,-0.02877348,0.02647788,0.0059994,-0.01554364,0.0,-0.0059994,-0.01554364,0.0,-0.0,-0.03090906,0.0,0.0,0.17709026,-0.0],[0.02340367,0.02340367,-0.02877348,0.02340367,-0.02340367,-0.02877348,-0.02340367,-0.02340367,-0.02877348,-0.02340367,0.02340367,-0.02877348,-0.0,0.0,-0.02822979,-0.0,0.0,-0.02822979,-0.0,0.0,-0.00763107,-0.0,-0.0,0.17918457]],"R":[[0.0,0.0,0.0,0.0,0.0,0.825267,0.0,0.825267,0.0],[0.0,0.0,0.825267,0.0,0.0,0.0,0.825267,0.0,0.0],[0.0,0.835787,0.0,0.835787,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.825267,0.0,0.825267,0.0],[0.0,0.0,0.825267,0.0,0.0,0.0,0.825267,0.0,0.0],[0.0,0.835787,0.0,0.835787,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.825267,0.0,0.825267,0.0],[0.0,0.0,0.825267,0.0,0.0,0.0,0.825267,0.0,0.0],[0.0,0.835787,0.0,0.835787,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.825267,0.0,0.825267,0.0],[0.0,0.0,0.825267,0.0,0.0,0.0,0.825267,0.0,0.0],[0.0,0.835787,0.0,0.835787,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.82425,0.0,-0.82425,0.0],[0.0,0.0,-0.82425,0.0,0.0,0.0,-0.82425,0.0,0.0],[0.0,-0.835813,0.0,-0.835813,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.82425,0.0,-0.82425,0.0],[0.0,0.0,-0.82425,0.0,0.0,0.0,-0.82425,0.0,0.0],[0.0,-0.835813,0.0,-0.835813,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.82425,0.0,-0.82425,0.0],[0.0,0.0,-0.82425,0.0,0.0,0.0,-0.82425,0.0,0.0],[0.0,-0.835813,0.0,-0.835813,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.82425,0.0,-0.82425,0.0],[0.0,0.0,-0.82425,0.0,0.0,0.0,-0.82425,0.0,0.0],[0.0,-0.835813,0.0,-0.835813,0.0,0.0,0.0,0.0,0.0]],"Zs":[[[2.111029,-0.0,0.0],[0.0,2.111029,-0.0],[-0.0,-0.0,2.107597]],[[2.111029,0.0,-0.0],[-0.0,2.111029,-0.0],[0.0,-0.0,2.107597]],[[2.111029,-0.0,0.0],[0.0,2.111029,-0.0],[-0.0,-0.0,2.107597]],[[2.111029,-0.0,0.0],[0.0,2.111029,-0.0],[-0.0,-0.0,2.107597]],[[-2.111029,0.0,-0.0],[-0.0,-2.111029,0.0],[0.0,0.0,-2.107597]],[[-2.111029,0.0,0.0],[-0.0,-2.111029,-0.0],[-0.0,-0.0,-2.107597]],[[-2.111029,0.0,0.0],[-0.0,-2.111029,0.0],[0.0,-0.0,-2.107597]],[[-2.111029,0.0,-0.0],[-0.0,-2.111029,-0.0],[-0.0,0.0,-2.107597]]],"eps":[[5.75,0.0,0.0],[-0.0,5.75,0.0],[0.0,0.0,5.75]]},"C":{"F":[[0.06525673,0.0,-0.0,0.00140304,0.00379554,-0.0,-0.00984128,0.00030017,-0.0,0.00203987,-0.00876889,0.0,-0.01047534,0.01649,0.0159311,-0.01047534,0.01649,-0.0159311,-0.01895384,-0.0141533,-0.01791154,-0.01895384,-0.0141533,0.01791154],[0.0,0.06525673,-0.0,-0.00379554,0.00140304,-0.0,-0.00030017,-0.00984128,0.0,0.00876889,0.00203987,0.0,0.0141533,-0.01895384,-0.01791154,0.0141533,-0.01895384,0.01791154,-0.01649,-0.01047534,-0.0159311,-0.01649,-0.01047534,0.0159311],[-0.0,-0.0,0.07449929,-0.0,-0.0,-0.00508043,0.0,0.0,0.01691933,0.0,0.0,-0.01227323,0.01496211,-0.019223,-0.01851624,-0.01496211,0.019223,-0.01851624,-0.019223,-0.01496211,-0.01851624,0.019223,0.01496211,-0.01851624],[0.00140304,-0.00379554,-0.0,0.06525673,0.0,-0.0,0.00203987,0.00876889,0.0,-0.00984128,-0.00030017,-0.0,-0.01047534,-0.01649,-0.0159311,-0.01047534,-0.01649,0.0159311,-0.01895384,0.0141533,-0.01791154,-0.01895384,0.0141533,0.01791154],[0.00379554,0.00140304,-0.0,0.0,0.06525673,0.0,-0.00876889,0.00203987,-0.0,0.00030017,-0.00984128,-0.0,-0.0141533,-0.01895384,-0.01791154,-0.0141533,-0.01895384,0.01791154,0.01649,-0.01047534,0.0159311,0.01649,-0.01047534,-0.0159311],[-0.0,-0.0,-0.00508043,-0.0,0.0,0.07449929,0.0,-0.0,-0.01227323,0.0,0.0,0.01691933,-0.01496211,-0.019223,-0.01851624,0.01496211,0.019223,-0.01851624,-0.019223,0.01496211,-0.01851624,0.019223,-0.01496211,-0.01851624],[-0.00984128,-0.00030017,0.0,0.00203987,-0.00876889,0.0,0.17331394,-0.0,-0.0,0.00323881,0.01954863,0.0,-0.05045983,0.03527725,-0.03371724,-0.05045983,0.03527725,0.03371724,-0.03391584,-0.04051691,0.03029537,-0.03391584,-0.04051691,-0.03029537],[0.00030017,-0.00984128,0.0,0.00876889,0.00203987,-0.0,-0.0,0.17331394,0.0,-0.01954863,0.00323881,0.0,0.04051691,-0.03391584,0.03029537,0.04051691,-0.03391584,-0.03029537,-0.03527725,-0.05045983,0.03371724,-0.03527725,-0.05045983,-0.03371724],[-0.0,0.0,0.01691933,0.0,-0.0,-0.01227323,-0.0,0.0,0.17013227,0.0,0.0,-0.04000697,-0.03922674,0.03335874,-0.03369285,0.03922674,-0.03335874,-0.03369285,0.03335874,0.03922674,-0.03369285,-0.03335874,-0.03922674,-0.03369285],[0.00203987,0.00876889,0.0,-0.00984128,0.00030017,0.0,0.00323881,-0.01954863,0.0,0.17331394,0.0,-0.0,-0.05045983,-0.03527725,0.03371724,-0.05045983,-0.03527725,-0.03371724,-0.03391584,0.04051691,0.03029537,-0.03391584,0.04051691,-0.03029537],[-0.00876889,0.00203987,0.0,-0.00030017,-0.00984128,0.0,0.01954863,0.00323881,0.0,0.0,0.17331394,-0.0,-0.04051691,-0.03391584,0.03029537,-0.04051691,-0.03391584,-0.03029537,0.03527725,-0.05045983,-0.03371724,0.03527725,-0.05045983,0.03371724],[0.0,0.0,-0.01227323,-0.0,-0.0,0.01691933,0.0,0.0,-0.04000697,-0.0,-0.0,0.17013227,0.03922674,0.03335874,-0.03369285,-0.03922674,-0.03335874,-0.03369285,0.03335874,-0.03922674,-0.03369285,-0.03335874,0.03922674,-0.03369285],[-0.01047534,0.0141533,0.01496211,-0.01047534,-0.0141533,-0.01496211,-0.05045983,0.04051691,-0.03922674,-0.05045983,-0.04051691,0.03922674,0.16978082,0.0,-0.0,-0.02145986,0.0,-0.0,-0.01322531,-0.00577263,0.00122445,-0.01322531,0.00577263,-0.00122445],[0.01649,-0.01895384,-0.019223,-0.01649,-0.01895384,-0.019223,0.03527725,-0.03391584,0.03335874,-0.03527725,-0.03391584,0.03335874,0.0,0.1592456,-0.0265399,0.0,-0.02705562,0.00067644,0.00392151,-0.01322531,-0.00120412,-0.00392151,-0.01322531,-0.00120412],[0.0159311,-0.01791154,-0.01851624,-0.0159311,-0.01791154,-0.01851624,-0.03371724,0.03029537,-0.03369285,0.03371724,0.03029537,-0.03369285,-0.0,-0.0265399,0.16232374,-0.0,-0.00067644,-0.00812768,-0.00120412,0.00122445,-0.02488894,0.00120412,0.00122445,-0.02488894],[-0.01047534,0.0141533,-0.01496211,-0.01047534,-0.0141533,0.01496211,-0.05045983,0.04051691,0.03922674,-0.05045983,-0.04051691,-0.03922674,-0.02145986,0.0,-0.0,0.16978082,0.0,-0.0,-0.01322531,0.00577263,0.00122445,-0.01322531,-0.00577263,-0.00122445],[0.01649,-0.01895384,0.019223,-0.01649,-0.01895384,0.019223,0.03527725,-0.03391584,-0.03335874,-0.03527725,-0.03391584,-0.03335874,0.0,-0.02705562,-0.00067644,0.0,0.1592456,0.0265399,-0.00392151,-0.01322531,0.00120412,0.00392151,-0.01322531,0.00120412],[-0.0159311,0.01791154,-0.01851624,0.0159311,0.01791154,-0.01851624,0.03371724,-0.03029537,-0.03369285,-0.03371724,-0.03029537,-0.03369285,-0.0,0.00067644,-0.00812768,-0.0,0.0265399,0.16232374,-0.00120412,-0.00122445,-0.02488894,0.00120412,-0.00122445,-0.02488894],[-0.01895384,-0.01649,-0.019223,-0.01895384,0.01649,-0.019223,-0.03391584,-0.03527725,0.03335874,-0.03391584,0.03527725,0.03335874,-0.01322531,0.00392151,-0.00120412,-0.01322531,-0.00392151,-0.00120412,0.1592456,0.0,-0.0265399,-0.02705562,0.0,0.00067644],[-0.0141533,-0.01047534,-0.01496211,0.0141533,-0.01047534,0.01496211,-0.04051691,-0.05045983,0.03922674,0.04051691,-0.05045983,-0.03922674,-0.00577263,-0.01322531,0.00122445,0.00577263,-0.01322531,-0.00122445,0.0,0.16978082,-0.0,0.0,-0.02145986,0.0],[-0.01791154,-0.0159311,-0.01851624,-0.01791154,0.0159311,-0.01851624,0.03029537,0.03371724,-0.03369285,0.03029537,-0.03371724,-0.03369285,0.00122445,-0.00120412,-0.02488894,0.00122445,0.00120412,-0.02488894,-0.0265399,-0.0,0.16232374,-0.00067644,-0.0,-0.00812768],[-0.01895384,-0.01649,0.019223,-0.01895384,0.01649,0.019223,-0.03391584,-0.03527725,-0.03335874,-0.03391584,0.03527725,-0.03335874,-0.01322531,-0.00392151,0.00120412,-0.01322531,0.00392151,0.00120412,-0.02705562,0.0,-0.00067644,0.1592456,0.0,0.0265399],[-0.0141533,-0.01047534,0.01496211,0.0141533,-0.01047534,-0.01496211,-0.04051691,-0.05045983,-0.03922674,0.04051691,-0.05045983,0.03922674,0.00577263,-0.01322531,0.00122445,-0.00577263,-0.01322531,-0.00122445,0.0,-0.02145986,-0.0,0.0,0.16978082,0.0],[0.01791154,0.0159311,-0.01851624,0.01791154,-0.0159311,-0.01851624,-0.03029537,-0.03371724,-0.03369285,-0.03029537,0.03371724,-0.03369285,-0.00122445,-0.00120412,-0.02488894,-0.00122445,0.00120412,-0.02488894,0.00067644,0.0,-0.00812768,0.0265399,0.0,0.16232374]],"R":[[0.0,0.0,-0.885186,0.0,0.0,5.152898,-0.885186,5.152898,0.0],[0.0,0.0,5.152898,0.0,0.0,0.885186,5.152898,0.885186,0.0],[-0.991805,10.750845,0.0,10.750845,0.991805,0.0,0.0,0.0,0.0],[0.0,0.0,0.885186,0.0,0.0,5.152898,0.885186,5.152898,0.0],[0.0,0.0,5.152898,0.0,0.0,-0.885186,5.152898,-0.885186,0.0],[0.991805,10.750845,0.0,10.750845,-0.991805,0.0,0.0,0.0,0.0],[0.0,0.0,1.366726,0.0,0.0,0.958459,1.366726,0.958459,0.0],[0.0,0.0,0.958459,0.0,0.0,-1.366726,0.958459,-1.366726,0.0],[0.162122,-3.605843,0.0,-3.605843,-0.162122,0.0,0.0,0.0,0.0],[0.0,0.0,-1.366726,0.0,0.0,0.958459,-1.366726,0.958459,0.0],[0.0,0.0,0.958459,0.0,0.0,1.366726,0.958459,1.366726,0.0],[-0.162122,-3.605843,0.0,-3.605843,0.162122,0.0,0.0,0.0,0.0],[-42.974239,0.0,0.0,0.0,-28.927643,-2.941352,0.0,-2.941352,-25.375265],[0.0,-15.973916,-3.170004,-15.973916,0.0,0.0,-3.170004,0.0,0.0],[0.0,-3.572501,-15.057858,-3.572501,0.0,0.0,-15.057858,0.0,0.0],[42.974239,0.0,0.0,0.0,28.927643,-2.941352,0.0,-2.941352,25.375265],[0.0,15.973916,-3.170004,15.973916,0.0,0.0,-3.170004,0.0,0.0],[0.0,-3.572501,15.057858,-3.572501,0.0,0.0,15.057858,0.0,0.0],[0.0,-15.973916,0.0,-15.973916,0.0,-3.170004,0.0,-3.170004,0.0],[-28.927643,0.0,-2.941352,0.0,-42.974239,0.0,-2.941352,0.0,-25.375265],[0.0,-3.572501,0.0,-3.572501,0.0,-15.057858,0.0,-15.057858,0.0],[0.0,15.973916,0.0,15.973916,0.0,-3.170004,0.0,-3.170004,0.0],[28.927643,0.0,-2.941352,0.0,42.974239,0.0,-2.941352,0.0,25.375265],[0.0,-3.572501,0.0,-3.572501,0.0,15.057858,0.0,15.057858,0.0]],"Zs":[[[1.134084,0.033648,-0.0],[-0.033648,1.134084,0.0],[-0.0,-0.0,1.138112]],[[1.134084,-0.033648,0.0],[0.033648,1.134084,0.0],[0.0,0.0,1.138112]],[[2.766398,0.337697,-0.0],[-0.337697,2.766398,0.0],[-0.0,-0.0,3.005112]],[[2.766398,-0.337697,0.0],[0.337697,2.766398,0.0],[0.0,-0.0,3.005112]],[[-1.78205,0.0,-0.0],[0.0,-2.118432,0.547628],[-0.0,0.499799,-2.071612]],[[-1.78205,0.0,0.0],[-0.0,-2.118432,-0.547628],[-0.0,-0.499799,-2.071612]],[[-2.118432,0.0,0.547628],[-0.0,-1.78205,0.0],[0.499799,-0.0,-2.071612]],[[-2.118432,0.0,-0.547628],[-0.0,-1.78205,-0.0],[-0.499799,0.0,-2.071612]]],"eps":[[8.6,-0.0,-0.0],[-0.0,8.6,-0.0],[0.0,-0.0,8.7]]},"ref":[[57.21,2,3.2496],[66.3,1,3.6034],[75.13,2,22.1398],[78.0,1,9.5048],[132.8,2,12.392],[151.21,1,6.4472],[165.9,1,0.0],[173.39,1,2436.1921],[173.68,2,174.8414],[174.53,1,159.9684],[190.94,1,0.0],[203.89,2,8.7278],[210.2,2,77.8922],[210.95,1,202.567],[213.79,1,37.1757]]},"CA":{"N":12,"types":[0,1,2,2],"mZ":[65.38,65.38,78.971],"mC":[63.546,114.818,78.971],"Z":{"F":[[0.1066153,0.0,0.0,0.00848028,0.0,0.0,-0.10872636,-0.0,-0.0,-0.00636922,-0.0,0.0],[0.0,0.1066153,-0.0,0.0,0.00848028,-0.0,-0.0,-0.00636922,-0.0,-0.0,-0.10872636,0.0],[0.0,-0.0,0.15856684,0.0,-0.0,-0.04347126,-0.0,-0.0,-0.05754779,0.0,0.0,-0.05754779],[0.00848028,0.0,0.0,0.1066153,0.0,0.0,-0.00636922,-0.0,0.0,-0.10872636,-0.0,-0.0],[0.0,0.00848028,-0.0,0.0,0.1066153,-0.0,-0.0,-0.10872636,0.0,-0.0,-0.00636922,-0.0],[0.0,-0.0,-0.04347126,0.0,-0.0,0.15856684,0.0,0.0,-0.05754779,-0.0,-0.0,-0.05754779],[-0.10872636,-0.0,-0.0,-0.00636922,-0.0,0.0,0.14605219,0.0,0.0,-0.03095661,0.0,0.0],[-0.0,-0.00636922,-0.0,-0.0,-0.10872636,0.0,0.0,0.14605219,-0.0,0.0,-0.03095661,-0.0],[-0.0,-0.0,-0.05754779,0.0,0.0,-0.05754779,0.0,-0.0,0.171628,0.0,-0.0,-0.05653242],[-0.00636922,-0.0,0.0,-0.10872636,-0.0,-0.0,-0.03095661,0.0,0.0,0.14605219,0.0,0.0],[-0.0,-0.10872636,0.0,-0.0,-0.00636922,-0.0,0.0,-0.03095661,-0.0,0.0,0.14605219,-0.0],[0.0,0.0,-0.05754779,-0.0,-0.0,-0.05754779,0.0,-0.0,-0.05653242,0.0,-0.0,0.171628]],"R":[[0.0,0.0,0.849995,0.0,0.0,0.0,0.849995,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.849995,0.0,-0.849995,0.0],[0.829836,0.0,0.0,0.0,-0.829836,0.0,0.0,0.0,0.0],[0.0,0.0,0.849995,0.0,0.0,0.0,0.849995,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.849995,0.0,-0.849995,0.0],[0.829836,0.0,0.0,0.0,-0.829836,0.0,0.0,0.0,0.0],[0.0,0.0,-0.850063,0.0,0.0,0.0,-0.850063,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.850063,0.0,0.850063,0.0],[-0.83002,0.0,0.0,0.0,0.83002,0.0,0.0,0.0,0.0],[0.0,0.0,-0.850063,0.0,0.0,0.0,-0.850063,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.850063,0.0,0.850063,0.0],[-0.83002,0.0,0.0,0.0,0.83002,0.0,0.0,0.0,0.0]],"Zs":[[[2.108433,0.0,0.0],[0.0,2.108433,0.0],[0.0,0.0,2.112151]],[[2.108433,0.0,0.0],[0.0,2.108433,0.0],[0.0,0.0,2.112151]],[[-2.108433,0.0,0.0],[0.0,-2.108433,0.0],[0.0,0.0,-2.112151]],[[-2.108433,0.0,0.0],[0.0,-2.108433,0.0],[0.0,0.0,-2.112151]]],"eps":[[5.75,0.0,0.0],[0.0,5.75,0.0],[0.0,0.0,5.75]]},"C":{"F":[[0.07062885,-0.0,-0.0,0.00478318,0.0,0.0,-0.07637411,0.0,0.0,0.00096208,-0.0,0.0],[-0.0,0.07062885,0.0,-0.0,0.00478318,-0.0,0.0,0.00096208,0.0,-0.0,-0.07637411,-0.0],[-0.0,0.0,0.06723733,0.0,-0.0,-0.02719083,-0.0,0.0,-0.02002325,0.0,0.0,-0.02002325],[0.00478318,-0.0,0.0,0.12741227,0.0,-0.0,-0.00116824,-0.0,-0.0,-0.13102721,-0.0,0.0],[0.0,0.00478318,-0.0,0.0,0.12741227,0.0,0.0,-0.13102721,-0.0,-0.0,-0.00116824,0.0],[0.0,-0.0,-0.02719083,-0.0,0.0,0.24189327,-0.0,-0.0,-0.10735122,0.0,0.0,-0.10735122],[-0.07637411,0.0,-0.0,-0.00116824,0.0,-0.0,0.10595901,-0.0,0.0,-0.02841666,-0.0,-0.0],[0.0,0.00096208,0.0,-0.0,-0.13102721,-0.0,-0.0,0.15848179,-0.0,0.0,-0.02841666,0.0],[0.0,0.0,-0.02002325,-0.0,-0.0,-0.10735122,0.0,-0.0,0.16642614,-0.0,-0.0,-0.03905167],[0.00096208,-0.0,0.0,-0.13102721,-0.0,0.0,-0.02841666,0.0,-0.0,0.15848179,0.0,-0.0],[-0.0,-0.07637411,0.0,-0.0,-0.00116824,0.0,-0.0,-0.02841666,-0.0,0.0,0.10595901,-0.0],[0.0,-0.0,-0.02002325,0.0,0.0,-0.10735122,-0.0,0.0,-0.03905167,-0.0,-0.0,0.16642614]],"R":[[0.0,0.0,12.612086,0.0,0.0,0.0,12.612086,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-12.612086,0.0,-12.612086,0.0],[0.427397,0.0,0.0,0.0,-0.427397,0.0,0.0,0.0,0.0],[0.0,0.0,-6.484521,0.0,0.0,0.0,-6.484521,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,6.484521,0.0,6.484521,0.0],[-4.006889,0.0,0.0,0.0,4.006889,0.0,0.0,0.0,0.0],[0.0,0.0,-22.284454,0.0,0.0,0.0,-22.284454,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-16.15689,0.0,-16.15689,0.0],[-28.776751,0.0,0.0,0.0,-32.356243,0.0,0.0,0.0,-43.308096],[0.0,0.0,16.15689,0.0,0.0,0.0,16.15689,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,22.284454,0.0,22.284454,0.0],[32.356243,0.0,0.0,0.0,28.776751,0.0,0.0,0.0,43.308096]],"Zs":[[[1.124551,0.0,0.0],[0.0,1.124551,0.0],[0.0,0.0,1.143998]],[[3.01907,0.0,0.0],[0.0,3.01907,0.0],[0.0,0.0,2.576686]],[[-1.43554,0.0,0.0],[0.0,-2.708081,0.0],[0.0,0.0,-1.860342]],[[-2.708081,0.0,0.0],[0.0,-1.43554,0.0],[0.0,0.0,-1.860342]]],"eps":[[8.6,0.0,0.0],[0.0,8.6,0.0],[0.0,0.0,8.7]]},"ref":[[53.97,2,10.1334],[131.28,1,0.0851],[173.46,2,240.0424],[185.41,1,1410.0403],[201.47,2,273.2826],[214.22,1,4.6153]]}};
 const GEO_HS_SE = {"CH":{"LZ":[[2.84868,-2.84868,5.69735],[2.84868,2.84868,5.69735],[-2.84868,-2.84868,5.69735]],"posZ":[[0.0,0.0,0.0],[0.0,-2.84868,8.54603],[0.0,0.0,5.69735],[2.84868,0.0,8.54603],[1.42434,-1.42434,9.97037],[1.42434,-1.42434,4.27302],[-1.42434,-1.42434,7.12169],[1.42434,1.42434,7.12169]],"boxZ":[5.69735,5.69735,11.39471],"LC":[[2.91821,-2.91821,5.8635],[2.91821,2.91821,5.8635],[-2.91821,-2.91821,5.8635]],"posC":[[0.0,0.0,0.0],[0.0,-2.91821,8.79526],[0.0,0.0,5.8635],[2.91821,0.0,8.79526],[1.32211,-1.45911,10.26113],[1.5961,-1.45911,4.39763],[-1.45911,-1.5961,7.32938],[1.45911,1.5961,7.32938]],"boxC":[5.83643,5.83643,11.72701],"ty":[0,0,1,1,2,2,2,2],"o":[0,0,0]},"CA":{"LZ":[[4.02864,0.0,0.0],[0.0,4.02864,0.0],[0.0,0.0,5.69735]],"posZ":[[0.0,0.0,2.84868],[2.01432,2.01432,0.0],[2.01432,0.0,4.27302],[0.0,2.01432,1.42434]],"boxZ":[4.02864,4.02864,5.69735],"LC":[[4.1404,0.0,0.0],[0.0,4.1404,0.0],[0.0,0.0,5.82135]],"posC":[[0.0,0.0,2.91068],[2.0702,2.0702,0.0],[2.0702,0.0,4.2257],[0.0,2.0702,1.59565]],"boxC":[4.1404,4.1404,5.82135],"ty":[0,1,2,2],"o":[0,0,0]}};
 // Sulfides: ZnS_CH.dyn / CuInS2_CH.dyn and ZnS_Au.dyn / CuInS2_Au.dyn, same conventions and atom order (type 2 = S).
-const HSD_S = {"CH":{"N":24,"types":[0,0,1,1,2,2,2,2],"mZ":[65.38,65.38,32.06],"mC":[63.546,114.818,32.06],"Z":{"F":[[0.1389454,0.0,-0.0,0.0027917,0.01366952,-0.0,-0.02077676,-0.0,-0.0,0.0027917,-0.01366952,0.0,-0.03093801,0.02755984,0.02501642,-0.03093801,0.02755984,-0.02501642,-0.03093801,-0.02755984,-0.02501642,-0.03093801,-0.02755984,0.02501642],[0.0,0.1389454,0.0,-0.01366952,0.0027917,0.0,-0.0,-0.02077676,-0.0,0.01366952,0.0027917,-0.0,0.02755984,-0.03093801,-0.02501642,0.02755984,-0.03093801,0.02501642,-0.02755984,-0.03093801,-0.02501642,-0.02755984,-0.03093801,0.02501642],[-0.0,0.0,0.14465911,-0.0,-0.0,-0.02650931,-0.0,-0.0,0.03211155,-0.0,0.0,-0.02650931,0.02810935,-0.02810935,-0.03093801,-0.02810935,0.02810935,-0.03093801,-0.02810935,-0.02810935,-0.03093801,0.02810935,0.02810935,-0.03093801],[0.0027917,-0.01366952,-0.0,0.1389454,-0.0,-0.0,0.0027917,0.01366952,-0.0,-0.02077676,-0.0,-0.0,-0.03093801,-0.02755984,-0.02501642,-0.03093801,-0.02755984,0.02501642,-0.03093801,0.02755984,-0.02501642,-0.03093801,0.02755984,0.02501642],[0.01366952,0.0027917,-0.0,-0.0,0.1389454,0.0,-0.01366952,0.0027917,0.0,-0.0,-0.02077676,0.0,-0.02755984,-0.03093801,-0.02501642,-0.02755984,-0.03093801,0.02501642,0.02755984,-0.03093801,0.02501642,0.02755984,-0.03093801,-0.02501642],[-0.0,0.0,-0.02650931,-0.0,0.0,0.14465911,0.0,-0.0,-0.02650931,-0.0,0.0,0.03211155,-0.02810935,-0.02810935,-0.03093801,0.02810935,0.02810935,-0.03093801,-0.02810935,0.02810935,-0.03093801,0.02810935,-0.02810935,-0.03093801],[-0.02077676,-0.0,-0.0,0.0027917,-0.01366952,0.0,0.1389454,0.0,0.0,0.0027917,0.01366952,-0.0,-0.03093801,0.02755984,-0.02501642,-0.03093801,0.02755984,0.02501642,-0.03093801,-0.02755984,0.02501642,-0.03093801,-0.02755984,-0.02501642],[-0.0,-0.02077676,-0.0,0.01366952,0.0027917,-0.0,0.0,0.1389454,0.0,-0.01366952,0.0027917,0.0,0.02755984,-0.03093801,0.02501642,0.02755984,-0.03093801,-0.02501642,-0.02755984,-0.03093801,0.02501642,-0.02755984,-0.03093801,-0.02501642],[-0.0,-0.0,0.03211155,-0.0,0.0,-0.02650931,0.0,0.0,0.14465911,0.0,-0.0,-0.02650931,-0.02810935,0.02810935,-0.03093801,0.02810935,-0.02810935,-0.03093801,0.02810935,0.02810935,-0.03093801,-0.02810935,-0.02810935,-0.03093801],[0.0027917,0.01366952,-0.0,-0.02077676,-0.0,-0.0,0.0027917,-0.01366952,0.0,0.1389454,-0.0,0.0,-0.03093801,-0.02755984,0.02501642,-0.03093801,-0.02755984,-0.02501642,-0.03093801,0.02755984,0.02501642,-0.03093801,0.02755984,-0.02501642],[-0.01366952,0.0027917,0.0,-0.0,-0.02077676,0.0,0.01366952,0.0027917,-0.0,-0.0,0.1389454,0.0,-0.02755984,-0.03093801,0.02501642,-0.02755984,-0.03093801,-0.02501642,0.02755984,-0.03093801,-0.02501642,0.02755984,-0.03093801,0.02501642],[0.0,-0.0,-0.02650931,-0.0,0.0,0.03211155,-0.0,0.0,-0.02650931,0.0,0.0,0.14465911,0.02810935,0.02810935,-0.03093801,-0.02810935,-0.02810935,-0.03093801,0.02810935,-0.02810935,-0.03093801,-0.02810935,0.02810935,-0.03093801],[-0.03093801,0.02755984,0.02810935,-0.03093801,-0.02755984,-0.02810935,-0.03093801,0.02755984,-0.02810935,-0.03093801,-0.02755984,0.02810935,0.19879238,0.0,0.0,-0.03721994,-0.0,-0.0,-0.0189102,-0.00508586,-0.0,-0.0189102,0.00508586,-0.0],[0.02755984,-0.03093801,-0.02810935,-0.02755984,-0.03093801,-0.02810935,0.02755984,-0.03093801,0.02810935,-0.02755984,-0.03093801,0.02810935,0.0,0.19879238,0.0,-0.0,-0.03721994,-0.0,0.00508586,-0.0189102,-0.0,-0.00508586,-0.0189102,0.0],[0.02501642,-0.02501642,-0.03093801,-0.02501642,-0.02501642,-0.03093801,-0.02501642,0.02501642,-0.03093801,0.02501642,0.02501642,-0.03093801,0.0,0.0,0.20095638,-0.0,0.0,-0.00851146,-0.0,0.0,-0.03434644,-0.0,-0.0,-0.03434644],[-0.03093801,0.02755984,-0.02810935,-0.03093801,-0.02755984,0.02810935,-0.03093801,0.02755984,0.02810935,-0.03093801,-0.02755984,-0.02810935,-0.03721994,-0.0,-0.0,0.19879238,-0.0,0.0,-0.0189102,0.00508586,-0.0,-0.0189102,-0.00508586,-0.0],[0.02755984,-0.03093801,0.02810935,-0.02755984,-0.03093801,0.02810935,0.02755984,-0.03093801,-0.02810935,-0.02755984,-0.03093801,-0.02810935,-0.0,-0.03721994,0.0,-0.0,0.19879238,0.0,-0.00508586,-0.0189102,0.0,0.00508586,-0.0189102,-0.0],[-0.02501642,0.02501642,-0.03093801,0.02501642,0.02501642,-0.03093801,0.02501642,-0.02501642,-0.03093801,-0.02501642,-0.02501642,-0.03093801,-0.0,-0.0,-0.00851146,0.0,0.0,0.20095638,-0.0,-0.0,-0.03434644,-0.0,0.0,-0.03434644],[-0.03093801,-0.02755984,-0.02810935,-0.03093801,0.02755984,-0.02810935,-0.03093801,-0.02755984,0.02810935,-0.03093801,0.02755984,0.02810935,-0.0189102,0.00508586,-0.0,-0.0189102,-0.00508586,-0.0,0.19879238,0.0,0.0,-0.03721994,-0.0,-0.0],[-0.02755984,-0.03093801,-0.02810935,0.02755984,-0.03093801,0.02810935,-0.02755984,-0.03093801,0.02810935,0.02755984,-0.03093801,-0.02810935,-0.00508586,-0.0189102,0.0,0.00508586,-0.0189102,-0.0,0.0,0.19879238,0.0,-0.0,-0.03721994,-0.0],[-0.02501642,-0.02501642,-0.03093801,-0.02501642,0.02501642,-0.03093801,0.02501642,0.02501642,-0.03093801,0.02501642,-0.02501642,-0.03093801,-0.0,-0.0,-0.03434644,-0.0,0.0,-0.03434644,0.0,0.0,0.20095638,0.0,0.0,-0.00851146],[-0.03093801,-0.02755984,0.02810935,-0.03093801,0.02755984,0.02810935,-0.03093801,-0.02755984,-0.02810935,-0.03093801,0.02755984,-0.02810935,-0.0189102,-0.00508586,-0.0,-0.0189102,0.00508586,-0.0,-0.03721994,-0.0,0.0,0.19879238,0.0,0.0],[-0.02755984,-0.03093801,0.02810935,0.02755984,-0.03093801,-0.02810935,-0.02755984,-0.03093801,-0.02810935,0.02755984,-0.03093801,0.02810935,0.00508586,-0.0189102,-0.0,-0.00508586,-0.0189102,0.0,-0.0,-0.03721994,0.0,0.0,0.19879238,-0.0],[0.02501642,0.02501642,-0.03093801,0.02501642,-0.02501642,-0.03093801,-0.02501642,-0.02501642,-0.03093801,-0.02501642,0.02501642,-0.03093801,-0.0,0.0,-0.03434644,-0.0,-0.0,-0.03434644,-0.0,-0.0,-0.00851146,0.0,-0.0,0.20095638]],"R":[[0.0,0.0,0.0,0.0,0.0,0.882289,0.0,0.882289,0.0],[0.0,0.0,0.882289,0.0,0.0,0.0,0.882289,0.0,0.0],[0.0,0.881696,0.0,0.881696,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.882289,0.0,0.882289,0.0],[0.0,0.0,0.882289,0.0,0.0,0.0,0.882289,0.0,0.0],[0.0,0.881696,0.0,0.881696,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.882289,0.0,0.882289,0.0],[0.0,0.0,0.882289,0.0,0.0,0.0,0.882289,0.0,0.0],[0.0,0.881696,0.0,0.881696,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.882289,0.0,0.882289,0.0],[0.0,0.0,0.882289,0.0,0.0,0.0,0.882289,0.0,0.0],[0.0,0.881696,0.0,0.881696,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.882024,0.0,-0.882024,0.0],[0.0,0.0,-0.882024,0.0,0.0,0.0,-0.882024,0.0,0.0],[0.0,-0.881444,0.0,-0.881444,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.882024,0.0,-0.882024,0.0],[0.0,0.0,-0.882024,0.0,0.0,0.0,-0.882024,0.0,0.0],[0.0,-0.881444,0.0,-0.881444,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.882024,0.0,-0.882024,0.0],[0.0,0.0,-0.882024,0.0,0.0,0.0,-0.882024,0.0,0.0],[0.0,-0.881444,0.0,-0.881444,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.882024,0.0,-0.882024,0.0],[0.0,0.0,-0.882024,0.0,0.0,0.0,-0.882024,0.0,0.0],[0.0,-0.881444,0.0,-0.881444,0.0,0.0,0.0,0.0,0.0]]},"C":{"F":[[0.06418269,0.0,0.0,0.00055493,0.00342858,-0.0,-0.01235943,0.00059423,0.0,0.00095059,-0.00945153,-0.0,-0.00923332,0.01567305,0.01518049,-0.00923332,0.01567305,-0.01518049,-0.01743107,-0.01295855,-0.01636747,-0.01743107,-0.01295855,0.01636747],[0.0,0.06418269,0.0,-0.00342858,0.00055493,-0.0,-0.00059423,-0.01235943,-0.0,0.00945153,0.00095059,-0.0,0.01295855,-0.01743107,-0.01636747,0.01295855,-0.01743107,0.01636747,-0.01567305,-0.00923332,-0.01518049,-0.01567305,-0.00923332,0.01518049],[0.0,0.0,0.07202566,0.0,-0.0,-0.00544557,-0.0,0.0,0.01671197,-0.0,-0.0,-0.0145041,0.01361051,-0.01768726,-0.01719699,-0.01361051,0.01768726,-0.01719699,-0.01768726,-0.01361051,-0.01719699,0.01768726,0.01361051,-0.01719699],[0.00055493,-0.00342858,0.0,0.06418269,0.0,-0.0,0.00095059,0.00945153,0.0,-0.01235943,-0.00059423,-0.0,-0.00923332,-0.01567305,-0.01518049,-0.00923332,-0.01567305,0.01518049,-0.01743107,0.01295855,-0.01636747,-0.01743107,0.01295855,0.01636747],[0.00342858,0.00055493,-0.0,0.0,0.06418269,0.0,-0.00945153,0.00095059,-0.0,0.00059423,-0.01235943,0.0,-0.01295855,-0.01743107,-0.01636747,-0.01295855,-0.01743107,0.01636747,0.01567305,-0.00923332,0.01518049,0.01567305,-0.00923332,-0.01518049],[-0.0,-0.0,-0.00544557,-0.0,0.0,0.07202566,0.0,-0.0,-0.0145041,-0.0,0.0,0.01671197,-0.01361051,-0.01768726,-0.01719699,0.01361051,0.01768726,-0.01719699,-0.01768726,0.01361051,-0.01719699,0.01768726,-0.01361051,-0.01719699],[-0.01235943,-0.00059423,-0.0,0.00095059,-0.00945153,0.0,0.19968785,0.0,-0.0,0.00098487,0.02183363,-0.0,-0.05652591,0.04025639,-0.03854364,-0.05652591,0.04025639,0.03854364,-0.03810603,-0.04615118,0.03526968,-0.03810603,-0.04615118,-0.03526968],[0.00059423,-0.01235943,0.0,0.00945153,0.00095059,-0.0,0.0,0.19968785,0.0,-0.02183363,0.00098487,-0.0,0.04615118,-0.03810603,0.03526968,0.04615118,-0.03810603,-0.03526968,-0.04025639,-0.05652591,0.03854364,-0.04025639,-0.05652591,-0.03854364],[0.0,-0.0,0.01671197,0.0,-0.0,-0.0145041,-0.0,0.0,0.19969587,-0.0,-0.0,-0.04997998,-0.04530233,0.03850847,-0.03798094,0.04530233,-0.03850847,-0.03798094,0.03850847,0.04530233,-0.03798094,-0.03850847,-0.04530233,-0.03798094],[0.00095059,0.00945153,-0.0,-0.01235943,0.00059423,-0.0,0.00098487,-0.02183363,-0.0,0.19968785,0.0,0.0,-0.05652591,-0.04025639,0.03854364,-0.05652591,-0.04025639,-0.03854364,-0.03810603,0.04615118,0.03526968,-0.03810603,0.04615118,-0.03526968],[-0.00945153,0.00095059,-0.0,-0.00059423,-0.01235943,0.0,0.02183363,0.00098487,-0.0,0.0,0.19968785,0.0,-0.04615118,-0.03810603,0.03526968,-0.04615118,-0.03810603,-0.03526968,0.04025639,-0.05652591,-0.03854364,0.04025639,-0.05652591,0.03854364],[-0.0,-0.0,-0.0145041,-0.0,0.0,0.01671197,-0.0,-0.0,-0.04997998,0.0,0.0,0.19969587,0.04530233,0.03850847,-0.03798094,-0.04530233,-0.03850847,-0.03798094,0.03850847,-0.04530233,-0.03798094,-0.03850847,0.04530233,-0.03798094],[-0.00923332,0.01295855,0.01361051,-0.00923332,-0.01295855,-0.01361051,-0.05652591,0.04615118,-0.04530233,-0.05652591,-0.04615118,0.04530233,0.19035969,-0.0,0.0,-0.02632095,-0.0,-0.0,-0.01626014,-0.00513433,0.00141362,-0.01626014,0.00513433,-0.00141362],[0.01567305,-0.01743107,-0.01768726,-0.01567305,-0.01743107,-0.01768726,0.04025639,-0.03810603,0.03850847,-0.04025639,-0.03810603,0.03850847,-0.0,0.17638487,-0.04085105,-0.0,-0.03279039,-0.00021977,0.00252921,-0.01626014,-0.00028599,-0.00252921,-0.01626014,-0.00028599],[0.01518049,-0.01636747,-0.01719699,-0.01518049,-0.01636747,-0.01719699,-0.03854364,0.03526968,-0.03798094,0.03854364,0.03526968,-0.03798094,0.0,-0.04085105,0.18038555,-0.0,0.00021977,-0.00914927,-0.00028599,0.00141362,-0.03044021,0.00028599,0.00141362,-0.03044021],[-0.00923332,0.01295855,-0.01361051,-0.00923332,-0.01295855,0.01361051,-0.05652591,0.04615118,0.04530233,-0.05652591,-0.04615118,-0.04530233,-0.02632095,-0.0,-0.0,0.19035969,-0.0,0.0,-0.01626014,0.00513433,0.00141362,-0.01626014,-0.00513433,-0.00141362],[0.01567305,-0.01743107,0.01768726,-0.01567305,-0.01743107,0.01768726,0.04025639,-0.03810603,-0.03850847,-0.04025639,-0.03810603,-0.03850847,-0.0,-0.03279039,0.00021977,-0.0,0.17638487,0.04085105,-0.00252921,-0.01626014,0.00028599,0.00252921,-0.01626014,0.00028599],[-0.01518049,0.01636747,-0.01719699,0.01518049,0.01636747,-0.01719699,0.03854364,-0.03526968,-0.03798094,-0.03854364,-0.03526968,-0.03798094,-0.0,-0.00021977,-0.00914927,0.0,0.04085105,0.18038555,-0.00028599,-0.00141362,-0.03044021,0.00028599,-0.00141362,-0.03044021],[-0.01743107,-0.01567305,-0.01768726,-0.01743107,0.01567305,-0.01768726,-0.03810603,-0.04025639,0.03850847,-0.03810603,0.04025639,0.03850847,-0.01626014,0.00252921,-0.00028599,-0.01626014,-0.00252921,-0.00028599,0.17638487,0.0,-0.04085105,-0.03279039,0.0,-0.00021977],[-0.01295855,-0.00923332,-0.01361051,0.01295855,-0.00923332,0.01361051,-0.04615118,-0.05652591,0.04530233,0.04615118,-0.05652591,-0.04530233,-0.00513433,-0.01626014,0.00141362,0.00513433,-0.01626014,-0.00141362,0.0,0.19035969,0.0,-0.0,-0.02632095,-0.0],[-0.01636747,-0.01518049,-0.01719699,-0.01636747,0.01518049,-0.01719699,0.03526968,0.03854364,-0.03798094,0.03526968,-0.03854364,-0.03798094,0.00141362,-0.00028599,-0.03044021,0.00141362,0.00028599,-0.03044021,-0.04085105,0.0,0.18038555,0.00021977,-0.0,-0.00914927],[-0.01743107,-0.01567305,0.01768726,-0.01743107,0.01567305,0.01768726,-0.03810603,-0.04025639,-0.03850847,-0.03810603,0.04025639,-0.03850847,-0.01626014,-0.00252921,0.00028599,-0.01626014,0.00252921,0.00028599,-0.03279039,-0.0,0.00021977,0.17638487,-0.0,0.04085105],[-0.01295855,-0.00923332,0.01361051,0.01295855,-0.00923332,-0.01361051,-0.04615118,-0.05652591,-0.04530233,0.04615118,-0.05652591,0.04530233,0.00513433,-0.01626014,0.00141362,-0.00513433,-0.01626014,-0.00141362,0.0,-0.02632095,-0.0,-0.0,0.19035969,-0.0],[0.01636747,0.01518049,-0.01719699,0.01636747,-0.01518049,-0.01719699,-0.03526968,-0.03854364,-0.03798094,-0.03526968,0.03854364,-0.03798094,-0.00141362,-0.00028599,-0.03044021,-0.00141362,0.00028599,-0.03044021,-0.00021977,-0.0,-0.00914927,0.04085105,-0.0,0.18038555]],"R":[[0.0,0.0,-0.060526,0.0,0.0,4.635493,-0.060526,4.635493,0.0],[0.0,0.0,4.635493,0.0,0.0,0.060526,4.635493,0.060526,0.0],[-0.072184,7.212416,0.0,7.212416,0.072184,0.0,0.0,0.0,0.0],[0.0,0.0,0.060526,0.0,0.0,4.635493,0.060526,4.635493,0.0],[0.0,0.0,4.635493,0.0,0.0,-0.060526,4.635493,-0.060526,0.0],[0.072184,7.212416,0.0,7.212416,-0.072184,0.0,0.0,0.0,0.0],[0.0,0.0,-0.44842,0.0,0.0,1.440969,-0.44842,1.440969,0.0],[0.0,0.0,1.440969,0.0,0.0,0.44842,1.440969,0.44842,0.0],[-0.491537,0.085935,0.0,0.085935,0.491537,0.0,0.0,0.0,0.0],[0.0,0.0,0.44842,0.0,0.0,1.440969,0.44842,1.440969,0.0],[0.0,0.0,1.440969,0.0,0.0,-0.44842,1.440969,-0.44842,0.0],[0.491537,0.085935,0.0,0.085935,-0.491537,0.0,0.0,0.0,0.0],[-22.73993,0.0,0.0,0.0,-15.286446,-2.40744,0.0,-2.40744,-13.815274],[0.0,-9.540384,-3.669021,-9.540384,0.0,0.0,-3.669021,0.0,0.0],[0.0,-3.649175,-8.358695,-3.649175,0.0,0.0,-8.358695,0.0,0.0],[22.73993,0.0,0.0,0.0,15.286446,-2.40744,0.0,-2.40744,13.815274],[0.0,9.540384,-3.669021,9.540384,0.0,0.0,-3.669021,0.0,0.0],[0.0,-3.649175,8.358695,-3.649175,0.0,0.0,8.358695,0.0,0.0],[0.0,-9.540384,0.0,-9.540384,0.0,-3.669021,0.0,-3.669021,0.0],[-15.286446,0.0,-2.40744,0.0,-22.73993,0.0,-2.40744,0.0,-13.815274],[0.0,-3.649175,0.0,-3.649175,0.0,-8.358695,0.0,-8.358695,0.0],[0.0,9.540384,0.0,9.540384,0.0,-3.669021,0.0,-3.669021,0.0],[15.286446,0.0,-2.40744,0.0,22.73993,0.0,-2.40744,0.0,13.815274],[0.0,-3.649175,0.0,-3.649175,0.0,8.358695,0.0,8.358695,0.0]]},"ref":[[71.16,2,0.8962],[79.45,1,0.7501],[90.3,2,3.0682],[90.76,1,3.494],[137.05,2,15.9574],[159.19,1,2.1561],[230.01,1,167.4859],[237.76,2,185.753],[268.76,1,0.0],[291.66,1,1700.1761],[292.68,2,5.9126],[321.47,2,52.004],[323.71,1,30.8311],[325.0,1,139.5159],[327.94,1,0.0]]},"CA":{"N":12,"types":[0,1,2,2],"mZ":[65.38,65.38,32.06],"mC":[63.546,114.818,32.06],"Z":{"F":[[0.1178346,0.0,0.0,0.00575911,0.0,0.0,-0.11675595,-0.0,-0.0,-0.00683776,-0.0,0.0],[0.0,0.1178346,-0.0,0.0,0.00575911,-0.0,-0.0,-0.00683776,-0.0,-0.0,-0.11675595,0.0],[0.0,-0.0,0.17655153,0.0,-0.0,-0.05295781,-0.0,-0.0,-0.06179686,0.0,0.0,-0.06179686],[0.00575911,0.0,0.0,0.1178346,0.0,0.0,-0.00683776,-0.0,0.0,-0.11675595,-0.0,-0.0],[0.0,0.00575911,-0.0,0.0,0.1178346,-0.0,-0.0,-0.11675595,0.0,-0.0,-0.00683776,-0.0],[0.0,-0.0,-0.05295781,0.0,-0.0,0.17655153,0.0,0.0,-0.06179686,-0.0,-0.0,-0.06179686],[-0.11675595,-0.0,-0.0,-0.00683776,-0.0,0.0,0.16125861,0.0,0.0,-0.0376649,0.0,0.0],[-0.0,-0.00683776,-0.0,-0.0,-0.11675595,0.0,0.0,0.16125861,-0.0,0.0,-0.0376649,-0.0],[-0.0,-0.0,-0.06179686,0.0,0.0,-0.06179686,0.0,-0.0,0.19225002,0.0,-0.0,-0.0686563],[-0.00683776,-0.0,0.0,-0.11675595,-0.0,-0.0,-0.0376649,0.0,0.0,0.16125861,0.0,0.0],[-0.0,-0.11675595,0.0,-0.0,-0.00683776,-0.0,0.0,-0.0376649,-0.0,0.0,0.16125861,-0.0],[0.0,0.0,-0.06179686,-0.0,-0.0,-0.06179686,0.0,-0.0,-0.0686563,0.0,-0.0,0.19225002]],"R":[[0.0,0.0,0.886529,0.0,0.0,0.0,0.886529,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.886529,0.0,-0.886529,0.0],[0.870302,0.0,0.0,0.0,-0.870302,0.0,0.0,0.0,0.0],[0.0,0.0,0.886529,0.0,0.0,0.0,0.886529,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.886529,0.0,-0.886529,0.0],[0.870302,0.0,0.0,0.0,-0.870302,0.0,0.0,0.0,0.0],[0.0,0.0,-0.886377,0.0,0.0,0.0,-0.886377,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.886377,0.0,0.886377,0.0],[-0.870302,0.0,0.0,0.0,0.870302,0.0,0.0,0.0,0.0],[0.0,0.0,-0.886377,0.0,0.0,0.0,-0.886377,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.886377,0.0,0.886377,0.0],[-0.870302,0.0,0.0,0.0,0.870302,0.0,0.0,0.0,0.0]]},"C":{"F":[[0.06678093,0.0,-0.0,0.00242546,-0.0,-0.0,-0.07014823,0.0,0.0,0.00094184,-0.0,-0.0],[0.0,0.06678093,0.0,-0.0,0.00242546,-0.0,0.0,0.00094184,-0.0,0.0,-0.07014823,0.0],[-0.0,0.0,0.06546567,-0.0,-0.0,-0.03038937,0.0,-0.0,-0.01753815,0.0,0.0,-0.01753815],[0.00242546,-0.0,-0.0,0.14726794,0.0,0.0,0.00141982,0.0,-0.0,-0.15111322,-0.0,0.0],[-0.0,0.00242546,-0.0,0.0,0.14726794,0.0,0.0,-0.15111322,0.0,-0.0,0.00141982,-0.0],[-0.0,-0.0,-0.03038937,0.0,0.0,0.27021693,-0.0,-0.0,-0.11991378,0.0,0.0,-0.11991378],[-0.07014823,0.0,0.0,0.00141982,0.0,-0.0,0.1039775,-0.0,-0.0,-0.03524909,-0.0,-0.0],[0.0,0.00094184,-0.0,0.0,-0.15111322,-0.0,-0.0,0.18542047,0.0,0.0,-0.03524909,-0.0],[0.0,-0.0,-0.01753815,-0.0,0.0,-0.11991378,-0.0,0.0,0.18521802,-0.0,-0.0,-0.04776609],[0.00094184,0.0,0.0,-0.15111322,-0.0,0.0,-0.03524909,0.0,-0.0,0.18542047,0.0,-0.0],[-0.0,-0.07014823,0.0,-0.0,0.00141982,0.0,-0.0,-0.03524909,-0.0,0.0,0.1039775,-0.0],[-0.0,0.0,-0.01753815,0.0,-0.0,-0.11991378,-0.0,-0.0,-0.04776609,-0.0,-0.0,0.18521802]],"R":[[0.0,0.0,7.510856,0.0,0.0,0.0,7.510856,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-7.510856,0.0,-7.510856,0.0],[2.338313,0.0,0.0,0.0,-2.338313,0.0,0.0,0.0,0.0],[0.0,0.0,-0.14272,0.0,0.0,0.0,-0.14272,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.14272,0.0,0.14272,0.0],[-2.15041,0.0,0.0,0.0,2.15041,0.0,0.0,0.0,0.0],[0.0,0.0,-13.058984,0.0,0.0,0.0,-13.058984,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-5.690848,0.0,-5.690848,0.0],[-14.996534,0.0,0.0,0.0,-14.80863,0.0,0.0,0.0,-23.863025],[0.0,0.0,5.690848,0.0,0.0,0.0,5.690848,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,13.058984,0.0,13.058984,0.0],[14.80863,0.0,0.0,0.0,14.996534,0.0,0.0,0.0,23.863025]]},"ref":[[67.89,2,2.4724],[135.12,1,2.5204],[224.9,2,193.4852],[288.26,1,0.1438],[308.07,2,107.173],[309.86,1,933.4622]]}};
+const HSD_S = {"CH":{"N":24,"types":[0,0,1,1,2,2,2,2],"mZ":[65.38,65.38,32.06],"mC":[63.546,114.818,32.06],"Z":{"F":[[0.1389454,0.0,-0.0,0.0027917,0.01366952,-0.0,-0.02077676,-0.0,-0.0,0.0027917,-0.01366952,0.0,-0.03093801,0.02755984,0.02501642,-0.03093801,0.02755984,-0.02501642,-0.03093801,-0.02755984,-0.02501642,-0.03093801,-0.02755984,0.02501642],[0.0,0.1389454,0.0,-0.01366952,0.0027917,0.0,-0.0,-0.02077676,-0.0,0.01366952,0.0027917,-0.0,0.02755984,-0.03093801,-0.02501642,0.02755984,-0.03093801,0.02501642,-0.02755984,-0.03093801,-0.02501642,-0.02755984,-0.03093801,0.02501642],[-0.0,0.0,0.14465911,-0.0,-0.0,-0.02650931,-0.0,-0.0,0.03211155,-0.0,0.0,-0.02650931,0.02810935,-0.02810935,-0.03093801,-0.02810935,0.02810935,-0.03093801,-0.02810935,-0.02810935,-0.03093801,0.02810935,0.02810935,-0.03093801],[0.0027917,-0.01366952,-0.0,0.1389454,-0.0,-0.0,0.0027917,0.01366952,-0.0,-0.02077676,-0.0,-0.0,-0.03093801,-0.02755984,-0.02501642,-0.03093801,-0.02755984,0.02501642,-0.03093801,0.02755984,-0.02501642,-0.03093801,0.02755984,0.02501642],[0.01366952,0.0027917,-0.0,-0.0,0.1389454,0.0,-0.01366952,0.0027917,0.0,-0.0,-0.02077676,0.0,-0.02755984,-0.03093801,-0.02501642,-0.02755984,-0.03093801,0.02501642,0.02755984,-0.03093801,0.02501642,0.02755984,-0.03093801,-0.02501642],[-0.0,0.0,-0.02650931,-0.0,0.0,0.14465911,0.0,-0.0,-0.02650931,-0.0,0.0,0.03211155,-0.02810935,-0.02810935,-0.03093801,0.02810935,0.02810935,-0.03093801,-0.02810935,0.02810935,-0.03093801,0.02810935,-0.02810935,-0.03093801],[-0.02077676,-0.0,-0.0,0.0027917,-0.01366952,0.0,0.1389454,0.0,0.0,0.0027917,0.01366952,-0.0,-0.03093801,0.02755984,-0.02501642,-0.03093801,0.02755984,0.02501642,-0.03093801,-0.02755984,0.02501642,-0.03093801,-0.02755984,-0.02501642],[-0.0,-0.02077676,-0.0,0.01366952,0.0027917,-0.0,0.0,0.1389454,0.0,-0.01366952,0.0027917,0.0,0.02755984,-0.03093801,0.02501642,0.02755984,-0.03093801,-0.02501642,-0.02755984,-0.03093801,0.02501642,-0.02755984,-0.03093801,-0.02501642],[-0.0,-0.0,0.03211155,-0.0,0.0,-0.02650931,0.0,0.0,0.14465911,0.0,-0.0,-0.02650931,-0.02810935,0.02810935,-0.03093801,0.02810935,-0.02810935,-0.03093801,0.02810935,0.02810935,-0.03093801,-0.02810935,-0.02810935,-0.03093801],[0.0027917,0.01366952,-0.0,-0.02077676,-0.0,-0.0,0.0027917,-0.01366952,0.0,0.1389454,-0.0,0.0,-0.03093801,-0.02755984,0.02501642,-0.03093801,-0.02755984,-0.02501642,-0.03093801,0.02755984,0.02501642,-0.03093801,0.02755984,-0.02501642],[-0.01366952,0.0027917,0.0,-0.0,-0.02077676,0.0,0.01366952,0.0027917,-0.0,-0.0,0.1389454,0.0,-0.02755984,-0.03093801,0.02501642,-0.02755984,-0.03093801,-0.02501642,0.02755984,-0.03093801,-0.02501642,0.02755984,-0.03093801,0.02501642],[0.0,-0.0,-0.02650931,-0.0,0.0,0.03211155,-0.0,0.0,-0.02650931,0.0,0.0,0.14465911,0.02810935,0.02810935,-0.03093801,-0.02810935,-0.02810935,-0.03093801,0.02810935,-0.02810935,-0.03093801,-0.02810935,0.02810935,-0.03093801],[-0.03093801,0.02755984,0.02810935,-0.03093801,-0.02755984,-0.02810935,-0.03093801,0.02755984,-0.02810935,-0.03093801,-0.02755984,0.02810935,0.19879238,0.0,0.0,-0.03721994,-0.0,-0.0,-0.0189102,-0.00508586,-0.0,-0.0189102,0.00508586,-0.0],[0.02755984,-0.03093801,-0.02810935,-0.02755984,-0.03093801,-0.02810935,0.02755984,-0.03093801,0.02810935,-0.02755984,-0.03093801,0.02810935,0.0,0.19879238,0.0,-0.0,-0.03721994,-0.0,0.00508586,-0.0189102,-0.0,-0.00508586,-0.0189102,0.0],[0.02501642,-0.02501642,-0.03093801,-0.02501642,-0.02501642,-0.03093801,-0.02501642,0.02501642,-0.03093801,0.02501642,0.02501642,-0.03093801,0.0,0.0,0.20095638,-0.0,0.0,-0.00851146,-0.0,0.0,-0.03434644,-0.0,-0.0,-0.03434644],[-0.03093801,0.02755984,-0.02810935,-0.03093801,-0.02755984,0.02810935,-0.03093801,0.02755984,0.02810935,-0.03093801,-0.02755984,-0.02810935,-0.03721994,-0.0,-0.0,0.19879238,-0.0,0.0,-0.0189102,0.00508586,-0.0,-0.0189102,-0.00508586,-0.0],[0.02755984,-0.03093801,0.02810935,-0.02755984,-0.03093801,0.02810935,0.02755984,-0.03093801,-0.02810935,-0.02755984,-0.03093801,-0.02810935,-0.0,-0.03721994,0.0,-0.0,0.19879238,0.0,-0.00508586,-0.0189102,0.0,0.00508586,-0.0189102,-0.0],[-0.02501642,0.02501642,-0.03093801,0.02501642,0.02501642,-0.03093801,0.02501642,-0.02501642,-0.03093801,-0.02501642,-0.02501642,-0.03093801,-0.0,-0.0,-0.00851146,0.0,0.0,0.20095638,-0.0,-0.0,-0.03434644,-0.0,0.0,-0.03434644],[-0.03093801,-0.02755984,-0.02810935,-0.03093801,0.02755984,-0.02810935,-0.03093801,-0.02755984,0.02810935,-0.03093801,0.02755984,0.02810935,-0.0189102,0.00508586,-0.0,-0.0189102,-0.00508586,-0.0,0.19879238,0.0,0.0,-0.03721994,-0.0,-0.0],[-0.02755984,-0.03093801,-0.02810935,0.02755984,-0.03093801,0.02810935,-0.02755984,-0.03093801,0.02810935,0.02755984,-0.03093801,-0.02810935,-0.00508586,-0.0189102,0.0,0.00508586,-0.0189102,-0.0,0.0,0.19879238,0.0,-0.0,-0.03721994,-0.0],[-0.02501642,-0.02501642,-0.03093801,-0.02501642,0.02501642,-0.03093801,0.02501642,0.02501642,-0.03093801,0.02501642,-0.02501642,-0.03093801,-0.0,-0.0,-0.03434644,-0.0,0.0,-0.03434644,0.0,0.0,0.20095638,0.0,0.0,-0.00851146],[-0.03093801,-0.02755984,0.02810935,-0.03093801,0.02755984,0.02810935,-0.03093801,-0.02755984,-0.02810935,-0.03093801,0.02755984,-0.02810935,-0.0189102,-0.00508586,-0.0,-0.0189102,0.00508586,-0.0,-0.03721994,-0.0,0.0,0.19879238,0.0,0.0],[-0.02755984,-0.03093801,0.02810935,0.02755984,-0.03093801,-0.02810935,-0.02755984,-0.03093801,-0.02810935,0.02755984,-0.03093801,0.02810935,0.00508586,-0.0189102,-0.0,-0.00508586,-0.0189102,0.0,-0.0,-0.03721994,0.0,0.0,0.19879238,-0.0],[0.02501642,0.02501642,-0.03093801,0.02501642,-0.02501642,-0.03093801,-0.02501642,-0.02501642,-0.03093801,-0.02501642,0.02501642,-0.03093801,-0.0,0.0,-0.03434644,-0.0,-0.0,-0.03434644,-0.0,-0.0,-0.00851146,0.0,-0.0,0.20095638]],"R":[[0.0,0.0,0.0,0.0,0.0,0.882289,0.0,0.882289,0.0],[0.0,0.0,0.882289,0.0,0.0,0.0,0.882289,0.0,0.0],[0.0,0.881696,0.0,0.881696,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.882289,0.0,0.882289,0.0],[0.0,0.0,0.882289,0.0,0.0,0.0,0.882289,0.0,0.0],[0.0,0.881696,0.0,0.881696,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.882289,0.0,0.882289,0.0],[0.0,0.0,0.882289,0.0,0.0,0.0,0.882289,0.0,0.0],[0.0,0.881696,0.0,0.881696,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.882289,0.0,0.882289,0.0],[0.0,0.0,0.882289,0.0,0.0,0.0,0.882289,0.0,0.0],[0.0,0.881696,0.0,0.881696,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.882024,0.0,-0.882024,0.0],[0.0,0.0,-0.882024,0.0,0.0,0.0,-0.882024,0.0,0.0],[0.0,-0.881444,0.0,-0.881444,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.882024,0.0,-0.882024,0.0],[0.0,0.0,-0.882024,0.0,0.0,0.0,-0.882024,0.0,0.0],[0.0,-0.881444,0.0,-0.881444,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.882024,0.0,-0.882024,0.0],[0.0,0.0,-0.882024,0.0,0.0,0.0,-0.882024,0.0,0.0],[0.0,-0.881444,0.0,-0.881444,0.0,0.0,0.0,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.882024,0.0,-0.882024,0.0],[0.0,0.0,-0.882024,0.0,0.0,0.0,-0.882024,0.0,0.0],[0.0,-0.881444,0.0,-0.881444,0.0,0.0,0.0,0.0,0.0]],"Zs":[[[2.050278,0.0,0.0],[-0.0,2.050278,-0.0],[0.0,-0.0,2.047199]],[[2.050278,-0.0,0.0],[-0.0,2.050278,-0.0],[0.0,-0.0,2.047199]],[[2.050278,0.0,0.0],[-0.0,2.050278,-0.0],[0.0,-0.0,2.047199]],[[2.050278,0.0,0.0],[-0.0,2.050278,-0.0],[0.0,-0.0,2.047199]],[[-2.050278,-0.0,-0.0],[0.0,-2.050278,0.0],[-0.0,0.0,-2.047199]],[[-2.050278,-0.0,-0.0],[0.0,-2.050278,0.0],[0.0,0.0,-2.047199]],[[-2.050278,0.0,-0.0],[0.0,-2.050278,0.0],[-0.0,0.0,-2.047199]],[[-2.050278,0.0,-0.0],[0.0,-2.050278,0.0],[-0.0,0.0,-2.047199]]],"eps":[[5.1,-0.0,0.0],[-0.0,5.1,0.0],[0.0,0.0,5.1]]},"C":{"F":[[0.06418269,0.0,0.0,0.00055493,0.00342858,-0.0,-0.01235943,0.00059423,0.0,0.00095059,-0.00945153,-0.0,-0.00923332,0.01567305,0.01518049,-0.00923332,0.01567305,-0.01518049,-0.01743107,-0.01295855,-0.01636747,-0.01743107,-0.01295855,0.01636747],[0.0,0.06418269,0.0,-0.00342858,0.00055493,-0.0,-0.00059423,-0.01235943,-0.0,0.00945153,0.00095059,-0.0,0.01295855,-0.01743107,-0.01636747,0.01295855,-0.01743107,0.01636747,-0.01567305,-0.00923332,-0.01518049,-0.01567305,-0.00923332,0.01518049],[0.0,0.0,0.07202566,0.0,-0.0,-0.00544557,-0.0,0.0,0.01671197,-0.0,-0.0,-0.0145041,0.01361051,-0.01768726,-0.01719699,-0.01361051,0.01768726,-0.01719699,-0.01768726,-0.01361051,-0.01719699,0.01768726,0.01361051,-0.01719699],[0.00055493,-0.00342858,0.0,0.06418269,0.0,-0.0,0.00095059,0.00945153,0.0,-0.01235943,-0.00059423,-0.0,-0.00923332,-0.01567305,-0.01518049,-0.00923332,-0.01567305,0.01518049,-0.01743107,0.01295855,-0.01636747,-0.01743107,0.01295855,0.01636747],[0.00342858,0.00055493,-0.0,0.0,0.06418269,0.0,-0.00945153,0.00095059,-0.0,0.00059423,-0.01235943,0.0,-0.01295855,-0.01743107,-0.01636747,-0.01295855,-0.01743107,0.01636747,0.01567305,-0.00923332,0.01518049,0.01567305,-0.00923332,-0.01518049],[-0.0,-0.0,-0.00544557,-0.0,0.0,0.07202566,0.0,-0.0,-0.0145041,-0.0,0.0,0.01671197,-0.01361051,-0.01768726,-0.01719699,0.01361051,0.01768726,-0.01719699,-0.01768726,0.01361051,-0.01719699,0.01768726,-0.01361051,-0.01719699],[-0.01235943,-0.00059423,-0.0,0.00095059,-0.00945153,0.0,0.19968785,0.0,-0.0,0.00098487,0.02183363,-0.0,-0.05652591,0.04025639,-0.03854364,-0.05652591,0.04025639,0.03854364,-0.03810603,-0.04615118,0.03526968,-0.03810603,-0.04615118,-0.03526968],[0.00059423,-0.01235943,0.0,0.00945153,0.00095059,-0.0,0.0,0.19968785,0.0,-0.02183363,0.00098487,-0.0,0.04615118,-0.03810603,0.03526968,0.04615118,-0.03810603,-0.03526968,-0.04025639,-0.05652591,0.03854364,-0.04025639,-0.05652591,-0.03854364],[0.0,-0.0,0.01671197,0.0,-0.0,-0.0145041,-0.0,0.0,0.19969587,-0.0,-0.0,-0.04997998,-0.04530233,0.03850847,-0.03798094,0.04530233,-0.03850847,-0.03798094,0.03850847,0.04530233,-0.03798094,-0.03850847,-0.04530233,-0.03798094],[0.00095059,0.00945153,-0.0,-0.01235943,0.00059423,-0.0,0.00098487,-0.02183363,-0.0,0.19968785,0.0,0.0,-0.05652591,-0.04025639,0.03854364,-0.05652591,-0.04025639,-0.03854364,-0.03810603,0.04615118,0.03526968,-0.03810603,0.04615118,-0.03526968],[-0.00945153,0.00095059,-0.0,-0.00059423,-0.01235943,0.0,0.02183363,0.00098487,-0.0,0.0,0.19968785,0.0,-0.04615118,-0.03810603,0.03526968,-0.04615118,-0.03810603,-0.03526968,0.04025639,-0.05652591,-0.03854364,0.04025639,-0.05652591,0.03854364],[-0.0,-0.0,-0.0145041,-0.0,0.0,0.01671197,-0.0,-0.0,-0.04997998,0.0,0.0,0.19969587,0.04530233,0.03850847,-0.03798094,-0.04530233,-0.03850847,-0.03798094,0.03850847,-0.04530233,-0.03798094,-0.03850847,0.04530233,-0.03798094],[-0.00923332,0.01295855,0.01361051,-0.00923332,-0.01295855,-0.01361051,-0.05652591,0.04615118,-0.04530233,-0.05652591,-0.04615118,0.04530233,0.19035969,-0.0,0.0,-0.02632095,-0.0,-0.0,-0.01626014,-0.00513433,0.00141362,-0.01626014,0.00513433,-0.00141362],[0.01567305,-0.01743107,-0.01768726,-0.01567305,-0.01743107,-0.01768726,0.04025639,-0.03810603,0.03850847,-0.04025639,-0.03810603,0.03850847,-0.0,0.17638487,-0.04085105,-0.0,-0.03279039,-0.00021977,0.00252921,-0.01626014,-0.00028599,-0.00252921,-0.01626014,-0.00028599],[0.01518049,-0.01636747,-0.01719699,-0.01518049,-0.01636747,-0.01719699,-0.03854364,0.03526968,-0.03798094,0.03854364,0.03526968,-0.03798094,0.0,-0.04085105,0.18038555,-0.0,0.00021977,-0.00914927,-0.00028599,0.00141362,-0.03044021,0.00028599,0.00141362,-0.03044021],[-0.00923332,0.01295855,-0.01361051,-0.00923332,-0.01295855,0.01361051,-0.05652591,0.04615118,0.04530233,-0.05652591,-0.04615118,-0.04530233,-0.02632095,-0.0,-0.0,0.19035969,-0.0,0.0,-0.01626014,0.00513433,0.00141362,-0.01626014,-0.00513433,-0.00141362],[0.01567305,-0.01743107,0.01768726,-0.01567305,-0.01743107,0.01768726,0.04025639,-0.03810603,-0.03850847,-0.04025639,-0.03810603,-0.03850847,-0.0,-0.03279039,0.00021977,-0.0,0.17638487,0.04085105,-0.00252921,-0.01626014,0.00028599,0.00252921,-0.01626014,0.00028599],[-0.01518049,0.01636747,-0.01719699,0.01518049,0.01636747,-0.01719699,0.03854364,-0.03526968,-0.03798094,-0.03854364,-0.03526968,-0.03798094,-0.0,-0.00021977,-0.00914927,0.0,0.04085105,0.18038555,-0.00028599,-0.00141362,-0.03044021,0.00028599,-0.00141362,-0.03044021],[-0.01743107,-0.01567305,-0.01768726,-0.01743107,0.01567305,-0.01768726,-0.03810603,-0.04025639,0.03850847,-0.03810603,0.04025639,0.03850847,-0.01626014,0.00252921,-0.00028599,-0.01626014,-0.00252921,-0.00028599,0.17638487,0.0,-0.04085105,-0.03279039,0.0,-0.00021977],[-0.01295855,-0.00923332,-0.01361051,0.01295855,-0.00923332,0.01361051,-0.04615118,-0.05652591,0.04530233,0.04615118,-0.05652591,-0.04530233,-0.00513433,-0.01626014,0.00141362,0.00513433,-0.01626014,-0.00141362,0.0,0.19035969,0.0,-0.0,-0.02632095,-0.0],[-0.01636747,-0.01518049,-0.01719699,-0.01636747,0.01518049,-0.01719699,0.03526968,0.03854364,-0.03798094,0.03526968,-0.03854364,-0.03798094,0.00141362,-0.00028599,-0.03044021,0.00141362,0.00028599,-0.03044021,-0.04085105,0.0,0.18038555,0.00021977,-0.0,-0.00914927],[-0.01743107,-0.01567305,0.01768726,-0.01743107,0.01567305,0.01768726,-0.03810603,-0.04025639,-0.03850847,-0.03810603,0.04025639,-0.03850847,-0.01626014,-0.00252921,0.00028599,-0.01626014,0.00252921,0.00028599,-0.03279039,-0.0,0.00021977,0.17638487,-0.0,0.04085105],[-0.01295855,-0.00923332,0.01361051,0.01295855,-0.00923332,-0.01361051,-0.04615118,-0.05652591,-0.04530233,0.04615118,-0.05652591,0.04530233,0.00513433,-0.01626014,0.00141362,-0.00513433,-0.01626014,-0.00141362,0.0,-0.02632095,-0.0,-0.0,0.19035969,-0.0],[0.01636747,0.01518049,-0.01719699,0.01636747,-0.01518049,-0.01719699,-0.03526968,-0.03854364,-0.03798094,-0.03526968,0.03854364,-0.03798094,-0.00141362,-0.00028599,-0.03044021,-0.00141362,0.00028599,-0.03044021,-0.00021977,-0.0,-0.00914927,0.04085105,-0.0,0.18038555]],"R":[[0.0,0.0,-0.060526,0.0,0.0,4.635493,-0.060526,4.635493,0.0],[0.0,0.0,4.635493,0.0,0.0,0.060526,4.635493,0.060526,0.0],[-0.072184,7.212416,0.0,7.212416,0.072184,0.0,0.0,0.0,0.0],[0.0,0.0,0.060526,0.0,0.0,4.635493,0.060526,4.635493,0.0],[0.0,0.0,4.635493,0.0,0.0,-0.060526,4.635493,-0.060526,0.0],[0.072184,7.212416,0.0,7.212416,-0.072184,0.0,0.0,0.0,0.0],[0.0,0.0,-0.44842,0.0,0.0,1.440969,-0.44842,1.440969,0.0],[0.0,0.0,1.440969,0.0,0.0,0.44842,1.440969,0.44842,0.0],[-0.491537,0.085935,0.0,0.085935,0.491537,0.0,0.0,0.0,0.0],[0.0,0.0,0.44842,0.0,0.0,1.440969,0.44842,1.440969,0.0],[0.0,0.0,1.440969,0.0,0.0,-0.44842,1.440969,-0.44842,0.0],[0.491537,0.085935,0.0,0.085935,-0.491537,0.0,0.0,0.0,0.0],[-22.73993,0.0,0.0,0.0,-15.286446,-2.40744,0.0,-2.40744,-13.815274],[0.0,-9.540384,-3.669021,-9.540384,0.0,0.0,-3.669021,0.0,0.0],[0.0,-3.649175,-8.358695,-3.649175,0.0,0.0,-8.358695,0.0,0.0],[22.73993,0.0,0.0,0.0,15.286446,-2.40744,0.0,-2.40744,13.815274],[0.0,9.540384,-3.669021,9.540384,0.0,0.0,-3.669021,0.0,0.0],[0.0,-3.649175,8.358695,-3.649175,0.0,0.0,8.358695,0.0,0.0],[0.0,-9.540384,0.0,-9.540384,0.0,-3.669021,0.0,-3.669021,0.0],[-15.286446,0.0,-2.40744,0.0,-22.73993,0.0,-2.40744,0.0,-13.815274],[0.0,-3.649175,0.0,-3.649175,0.0,-8.358695,0.0,-8.358695,0.0],[0.0,9.540384,0.0,9.540384,0.0,-3.669021,0.0,-3.669021,0.0],[15.286446,0.0,-2.40744,0.0,22.73993,0.0,-2.40744,0.0,13.815274],[0.0,-3.649175,0.0,-3.649175,0.0,8.358695,0.0,8.358695,0.0]],"Zs":[[[0.967291,0.035231,0.0],[-0.035231,0.967291,-0.0],[-0.0,-0.0,0.956627]],[[0.967291,-0.035231,0.0],[0.035231,0.967291,0.0],[0.0,-0.0,0.956627]],[[2.821581,0.253659,0.0],[-0.253659,2.821581,-0.0],[-0.0,-0.0,3.02583]],[[2.821581,-0.253659,-0.0],[0.253659,2.821581,0.0],[0.0,-0.0,3.02583]],[[-1.756482,0.0,-0.0],[-0.0,-2.03239,0.600624],[0.0,0.568315,-1.991229]],[[-1.756482,0.0,0.0],[-0.0,-2.03239,-0.600624],[-0.0,-0.568315,-1.991229]],[[-2.03239,-0.0,0.600624],[-0.0,-1.756482,0.0],[0.568315,-0.0,-1.991229]],[[-2.03239,-0.0,-0.600624],[-0.0,-1.756482,-0.0],[-0.568315,0.0,-1.991229]]],"eps":[[6.64,-0.0,0.0],[-0.0,6.64,0.0],[-0.0,0.0,6.59]]},"ref":[[71.16,2,0.8962],[79.45,1,0.7501],[90.3,2,3.0682],[90.76,1,3.494],[137.05,2,15.9574],[159.19,1,2.1561],[230.01,1,167.4859],[237.76,2,185.753],[268.76,1,0.0],[291.66,1,1700.1761],[292.68,2,5.9126],[321.47,2,52.004],[323.71,1,30.8311],[325.0,1,139.5159],[327.94,1,0.0]]},"CA":{"N":12,"types":[0,1,2,2],"mZ":[65.38,65.38,32.06],"mC":[63.546,114.818,32.06],"Z":{"F":[[0.1178346,0.0,0.0,0.00575911,0.0,0.0,-0.11675595,-0.0,-0.0,-0.00683776,-0.0,0.0],[0.0,0.1178346,-0.0,0.0,0.00575911,-0.0,-0.0,-0.00683776,-0.0,-0.0,-0.11675595,0.0],[0.0,-0.0,0.17655153,0.0,-0.0,-0.05295781,-0.0,-0.0,-0.06179686,0.0,0.0,-0.06179686],[0.00575911,0.0,0.0,0.1178346,0.0,0.0,-0.00683776,-0.0,0.0,-0.11675595,-0.0,-0.0],[0.0,0.00575911,-0.0,0.0,0.1178346,-0.0,-0.0,-0.11675595,0.0,-0.0,-0.00683776,-0.0],[0.0,-0.0,-0.05295781,0.0,-0.0,0.17655153,0.0,0.0,-0.06179686,-0.0,-0.0,-0.06179686],[-0.11675595,-0.0,-0.0,-0.00683776,-0.0,0.0,0.16125861,0.0,0.0,-0.0376649,0.0,0.0],[-0.0,-0.00683776,-0.0,-0.0,-0.11675595,0.0,0.0,0.16125861,-0.0,0.0,-0.0376649,-0.0],[-0.0,-0.0,-0.06179686,0.0,0.0,-0.06179686,0.0,-0.0,0.19225002,0.0,-0.0,-0.0686563],[-0.00683776,-0.0,0.0,-0.11675595,-0.0,-0.0,-0.0376649,0.0,0.0,0.16125861,0.0,0.0],[-0.0,-0.11675595,0.0,-0.0,-0.00683776,-0.0,0.0,-0.0376649,-0.0,0.0,0.16125861,-0.0],[0.0,0.0,-0.06179686,-0.0,-0.0,-0.06179686,0.0,-0.0,-0.0686563,0.0,-0.0,0.19225002]],"R":[[0.0,0.0,0.886529,0.0,0.0,0.0,0.886529,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.886529,0.0,-0.886529,0.0],[0.870302,0.0,0.0,0.0,-0.870302,0.0,0.0,0.0,0.0],[0.0,0.0,0.886529,0.0,0.0,0.0,0.886529,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-0.886529,0.0,-0.886529,0.0],[0.870302,0.0,0.0,0.0,-0.870302,0.0,0.0,0.0,0.0],[0.0,0.0,-0.886377,0.0,0.0,0.0,-0.886377,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.886377,0.0,0.886377,0.0],[-0.870302,0.0,0.0,0.0,0.870302,0.0,0.0,0.0,0.0],[0.0,0.0,-0.886377,0.0,0.0,0.0,-0.886377,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.886377,0.0,0.886377,0.0],[-0.870302,0.0,0.0,0.0,0.870302,0.0,0.0,0.0,0.0]],"Zs":[[[2.047805,0.0,0.0],[0.0,2.047805,0.0],[0.0,0.0,2.050987]],[[2.047805,0.0,0.0],[0.0,2.047805,0.0],[0.0,0.0,2.050987]],[[-2.047805,0.0,0.0],[0.0,-2.047805,0.0],[0.0,0.0,-2.050987]],[[-2.047805,0.0,0.0],[0.0,-2.047805,0.0],[0.0,0.0,-2.050987]]],"eps":[[5.1,0.0,0.0],[0.0,5.1,0.0],[0.0,0.0,5.1]]},"C":{"F":[[0.06678093,0.0,-0.0,0.00242546,-0.0,-0.0,-0.07014823,0.0,0.0,0.00094184,-0.0,-0.0],[0.0,0.06678093,0.0,-0.0,0.00242546,-0.0,0.0,0.00094184,-0.0,0.0,-0.07014823,0.0],[-0.0,0.0,0.06546567,-0.0,-0.0,-0.03038937,0.0,-0.0,-0.01753815,0.0,0.0,-0.01753815],[0.00242546,-0.0,-0.0,0.14726794,0.0,0.0,0.00141982,0.0,-0.0,-0.15111322,-0.0,0.0],[-0.0,0.00242546,-0.0,0.0,0.14726794,0.0,0.0,-0.15111322,0.0,-0.0,0.00141982,-0.0],[-0.0,-0.0,-0.03038937,0.0,0.0,0.27021693,-0.0,-0.0,-0.11991378,0.0,0.0,-0.11991378],[-0.07014823,0.0,0.0,0.00141982,0.0,-0.0,0.1039775,-0.0,-0.0,-0.03524909,-0.0,-0.0],[0.0,0.00094184,-0.0,0.0,-0.15111322,-0.0,-0.0,0.18542047,0.0,0.0,-0.03524909,-0.0],[0.0,-0.0,-0.01753815,-0.0,0.0,-0.11991378,-0.0,0.0,0.18521802,-0.0,-0.0,-0.04776609],[0.00094184,0.0,0.0,-0.15111322,-0.0,0.0,-0.03524909,0.0,-0.0,0.18542047,0.0,-0.0],[-0.0,-0.07014823,0.0,-0.0,0.00141982,0.0,-0.0,-0.03524909,-0.0,0.0,0.1039775,-0.0],[-0.0,0.0,-0.01753815,0.0,-0.0,-0.11991378,-0.0,-0.0,-0.04776609,-0.0,-0.0,0.18521802]],"R":[[0.0,0.0,7.510856,0.0,0.0,0.0,7.510856,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-7.510856,0.0,-7.510856,0.0],[2.338313,0.0,0.0,0.0,-2.338313,0.0,0.0,0.0,0.0],[0.0,0.0,-0.14272,0.0,0.0,0.0,-0.14272,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,0.14272,0.0,0.14272,0.0],[-2.15041,0.0,0.0,0.0,2.15041,0.0,0.0,0.0,0.0],[0.0,0.0,-13.058984,0.0,0.0,0.0,-13.058984,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,-5.690848,0.0,-5.690848,0.0],[-14.996534,0.0,0.0,0.0,-14.80863,0.0,0.0,0.0,-23.863025],[0.0,0.0,5.690848,0.0,0.0,0.0,5.690848,0.0,0.0],[0.0,0.0,0.0,0.0,0.0,13.058984,0.0,13.058984,0.0],[14.80863,0.0,0.0,0.0,14.996534,0.0,0.0,0.0,23.863025]],"Zs":[[[0.956473,0.0,0.0],[0.0,0.956473,0.0],[0.0,0.0,0.990163]],[[3.03311,0.0,0.0],[0.0,3.03311,0.0],[0.0,0.0,2.604741]],[[-1.390218,0.0,0.0],[0.0,-2.599365,0.0],[0.0,0.0,-1.797452]],[[-2.599365,0.0,0.0],[0.0,-1.390218,0.0],[0.0,0.0,-1.797452]]],"eps":[[6.64,0.0,0.0],[0.0,6.64,0.0],[0.0,0.0,6.59]]},"ref":[[67.89,2,2.4724],[135.12,1,2.5204],[224.9,2,193.4852],[288.26,1,0.1438],[308.07,2,107.173],[309.86,1,933.4622]]}};
 const GEO_HS_S = {"CH":{"LZ":[[2.70952,-2.70952,5.41903],[2.70952,2.70952,5.41903],[-2.70952,-2.70952,5.41903]],"posZ":[[0.0,0.0,0.0],[0.0,-2.70952,8.12855],[0.0,0.0,5.41903],[2.70952,0.0,8.12855],[1.35476,-1.35476,9.48331],[1.35476,-1.35476,4.06427],[-1.35476,-1.35476,6.77379],[1.35476,1.35476,6.77379]],"boxZ":[5.41903,5.41903,10.83806],"LC":[[2.77758,-2.77758,5.59884],[2.77758,2.77758,5.59884],[-2.77758,-2.77758,5.59884]],"posC":[[0.0,0.0,0.0],[0.0,-2.77758,8.39826],[0.0,0.0,5.59884],[2.77758,0.0,8.39826],[1.27085,-1.38879,9.79797],[1.50673,-1.38879,4.19913],[-1.38879,-1.50673,6.99855],[1.38879,1.50673,6.99855]],"boxC":[5.55515,5.55515,11.19768],"ty":[0,0,1,1,2,2,2,2],"o":[0,0,0]},"CA":{"LZ":[[3.83183,0.0,0.0],[0.0,3.83183,0.0],[0.0,0.0,5.41903]],"posZ":[[0.0,0.0,2.70952],[1.91592,1.91592,0.0],[1.91592,0.0,4.06427],[0.0,1.91592,1.35476]],"boxZ":[3.83183,3.83183,5.41903],"LC":[[3.95285,0.0,0.0],[0.0,3.95285,0.0],[0.0,0.0,5.52543]],"posC":[[0.0,0.0,2.76272],[1.97642,1.97642,0.0],[1.97642,0.0,4.02374],[0.0,1.97642,1.5017]],"boxC":[3.95285,3.95285,5.52543],"ty":[0,1,2,2],"o":[0,0,0]}};
 var HS_MAT = 'Se', HSD = HSD_SE, GEO_HS = GEO_HS_SE;
 function setHSMaterial(x) { HS_MAT = x; HSD = x === 'S' ? HSD_S : HSD_SE; GEO_HS = x === 'S' ? GEO_HS_S : GEO_HS_SE; }
@@ -644,7 +777,8 @@ function evaluateHS(kind, ctrl) {
   const mm = [0, 1, 2].map(k => lerp(D0.mZ[k], D0.mC[k], ctrl.mass));
   const m = []; for (let a = 0; a < N; a++) for (let g = 0; g < 3; g++) m.push(mm[ty[a]]);
   const D = new Float64Array(n * n);
-  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) D[a * n + b] = lerp(D0.Z.F[a][b], D0.C.F[a][b], ctrl.dmat) / Math.sqrt(m[a] * m[b]) / AI_AMU * AI_RY * AI_RY / 1e4;
+  const geo = ctrl.geo ? hsGeoCell(kind, ctrl.geo, ctrl.caOri) : null, FNA = (geo && geo.q) ? hsNAC(kind, geo.q, ctrl.dmat) : null;
+  for (let a = 0; a < n; a++) for (let b = 0; b < n; b++) D[a * n + b] = (lerp(D0.Z.F[a][b], D0.C.F[a][b], ctrl.dmat) + (FNA ? FNA[a * n + b] : 0)) / Math.sqrt(m[a] * m[b]) / AI_AMU * AI_RY * AI_RY / 1e4;
   const { ev, V } = jacobi(D, n);
   const rw = ctrl.rw || [ctrl.tens, ctrl.tens, ctrl.tens];          // per species [Cu, In, Se]
   const R = []; for (let r = 0; r < n; r++) { const w = rw[ty[Math.floor(r / 3)]]; R.push(D0.Z.R[r].map((v, k) => lerp(v, D0.C.R[r][k], w))); }
@@ -665,12 +799,49 @@ function evaluateHS(kind, ctrl) {
       for (let k = 0; k < 9; k++) { const x = u * R[c][k]; A[k] += x; As[t][k] += x; }
     }
     const bose = (!ctrl.nobose && f > 1) ? AI_TCM / ((1 - Math.exp(-f / AI_TCM)) * f) : 1;
-    const I = AI_K * ramanB(A, A) * bose, Is = As.map(x => AI_K * ramanB(x, A) * bose);
+    const RB = geo ? (geo.pairs ? (X, Y) => { let t = 0; for (const pr of geo.pairs) t += pr.w * hsProj(X, pr) * hsProj(Y, pr); return 45 * t; }
+                       : (X, Y) => 45 * hsProj(X, geo) * hsProj(Y, geo)) : ramanB;
+    const I = AI_K * RB(A, A) * bose, Is = As.map(x => AI_K * RB(x, A) * bose);
     let w = 0;
     for (const sv of Svec) { let dot = 0; for (let c = 0; c < n; c++) dot += sv[c] * V[c * n + q]; w += dot * dot; }
     modes.push({ ev: f, I, w, p, Is, vec });
   }
   return groupModes(modes);
+}
+// ---- single-crystal geometry: lab frame = cubic axes of the parent (z = tetragonal axis); the CA cell is rotated by 45 deg about z ----
+const HS_GEOS = {
+  pow:  null,
+  zxx:  {q: [0, 0, 1], ei: [1, 0, 0], es: [1, 0, 0]},   zxy:  {q: [0, 0, 1], ei: [1, 0, 0], es: [0, 1, 0]},
+  zx1x1:{q: [0, 0, 1], ei: [1, 1, 0], es: [1, 1, 0]},   zx1y1:{q: [0, 0, 1], ei: [1, 1, 0], es: [-1, 1, 0]},
+  xzz:  {q: [1, 0, 0], ei: [0, 0, 1], es: [0, 0, 1]},   xyy:  {q: [1, 0, 0], ei: [0, 1, 0], es: [0, 1, 0]},
+  xyz:  {q: [1, 0, 0], ei: [0, 1, 0], es: [0, 0, 1]},
+  f1par:{q: [1, 1, 1], ei: [1, -1, 0], es: [1, -1, 0]}, f2par:{q: [1, 1, 1], ei: [1, 1, -2], es: [1, 1, -2]},
+  fcr:  {q: [1, 1, 1], ei: [1, -1, 0], es: [1, 1, -2]}
+};
+function hsUnit(v) { const r = Math.hypot(v[0], v[1], v[2]); return v.map(x => x / r); }
+function hsGeoCell(kind, g, ori) {      // lab -> cell frame (CA: x_cell = [110]/sqrt2, y_cell = [-110]/sqrt2)
+  // ori (CA only): 'par' c_CA || c_CH; 'ipy' c_CA || [010]_CH and [110]_CA || [001]_CH; 'ipx' the same turned by 90 deg about z
+  const c = Math.SQRT1_2;
+  let rot = v => v.slice();
+  if (kind === 'CA') {
+    if (ori === 'ipy') rot = v => [c * (v[0] + v[2]), c * (v[0] - v[2]), v[1]];
+    else if (ori === 'ipx') rot = v => [c * (v[2] - v[1]), c * (-v[1] - v[2]), v[0]];
+    else rot = v => [c * (v[0] + v[1]), c * (v[1] - v[0]), v[2]];
+  }
+  if (g.pairs) return { q: g.q ? rot(hsUnit(g.q)) : null, pairs: g.pairs.map(p => ({ ei: rot(hsUnit(p.ei)), es: rot(hsUnit(p.es)), w: p.w })) };
+  return { q: g.q ? rot(hsUnit(g.q)) : null, ei: rot(hsUnit(g.ei)), es: rot(hsUnit(g.es)) };
+}
+function hsProj(A, g) { let s = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) s += g.es[a] * A[3 * a + b] * g.ei[b]; return s; }
+function hsVol(L) { return Math.abs(L[0][0] * (L[1][1] * L[2][2] - L[1][2] * L[2][1]) - L[0][1] * (L[1][0] * L[2][2] - L[1][2] * L[2][0]) + L[0][2] * (L[1][0] * L[2][1] - L[1][1] * L[2][0])); }
+function hsNAC(kind, q, t) {            // non-analytic force constants (Ry/bohr^2): (4 pi e^2/Omega) (q.Z_a)(q.Z_b)/(q.eps.q), e^2 = 2 Ry bohr
+  const D0 = HSD[kind], n = D0.N, N = n / 3, G = GEO_HS[kind], B3 = Math.pow(0.529177210903, 3);
+  const om = lerp(hsVol(G.LZ), hsVol(G.LC), t) / B3;
+  let qeq = 0; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) qeq += q[a] * lerp(D0.Z.eps[a][b], D0.C.eps[a][b], t) * q[b];
+  const qz = [];
+  for (let s = 0; s < N; s++) for (let b = 0; b < 3; b++) { let v = 0; for (let a = 0; a < 3; a++) v += q[a] * lerp(D0.Z.Zs[s][a][b], D0.C.Zs[s][a][b], t); qz.push(v); }
+  const fac = 8 * Math.PI / om / qeq, F = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) F[i * n + j] = fac * qz[i] * qz[j];
+  return F;
 }
 function rNormsHS(kind, tens) {   // mean |dchi/du| per atom of each species [Cu, In, Se]
   const D0 = HSD[kind], N = D0.N / 3, acc = [0, 0, 0], cnt = [0, 0, 0];
@@ -867,7 +1038,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
 <script>
 (function(){
   var $ = function(id){return document.getElementById(id)};
-  var state = {src:'HS', asr:false, kind:'CH', tens:0, mass:0, dmat:0, geom:0, link:true, dEnd:0.30, gamma:4, yauto:false, yscale:'sqrt',
+  var state = {geo:'pow', src:'HS', asr:false, kind:'CH', tens:0, mass:0, dmat:0, geom:0, link:true, dEnd:0.30, gamma:4, yauto:false, yscale:'sqrt',
                shade:'species', shadeK:'CH', sel:{CH:null,CA:null}, view:'obl', showEnd:true, play:true, speed:1, caCube:true, amp:0.6, arrows:true, arrowScale:1, fscale:true, spin:false, linkRot:true, scl:{}};
   var anim = {panels:[], t0:0, phase:0.6, last:0, raf:0};
   var caches = {CH:{}, CA:{}};
@@ -877,7 +1048,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
   var SPC = {In:'var(--sp-in)', Cu:'var(--sp-cu)'};
   function sulfMode(){ return state.src==='HS' && HS_MAT==='S'; }
   Object.defineProperty(SPC, 'Se', {get:function(){ return sulfMode() ? 'var(--sp-s)' : 'var(--sp-se)'; }});   // anion site: S yellow in the sulfide mode
-  var KC = {CH:'var(--series-1)', CA:'var(--series-2)'};
+  var KC = {CH:'var(--series-1)', get CA(){ return sulfMode() ? '#d6338a' : 'var(--series-2)'; }};   // CA: magenta for CuInS2 (HSE06 sulfides)
 
   function fmt(v){ return v>=10? v.toFixed(1): v>=1? v.toFixed(2): v>=0.1? v.toFixed(3): v.toFixed(4); }
   function nf(v){ return v>=100? v.toFixed(0): v>=10? v.toFixed(1): v>=1? v.toFixed(2): v.toFixed(3); }
@@ -885,23 +1056,26 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
   function ctrl(o){ return {mass:o.mass, dmat:o.dmat, geom:o.geom, tens:o.tens, dStar:state.dEnd}; }
   function kinds(){ return state.kind==='BOTH' ? ['CH','CA'] : [state.kind==='CA' && state.src==='AI' ? 'CH' : state.kind]; }
   function ev(o,k){
-    if(state.src==='HS') return evaluateHS(k, {mass:o.mass, dmat:o.dmat, tens:o.tens, asrR:state.asr});
+    if(state.src==='HS') return evaluateHS(k, {mass:o.mass, dmat:o.dmat, tens:o.tens, asrR:state.asr, geo:(o.pow ? null : geoNow())});
     if(state.src==='CR') return evaluateCR(k, {mass:o.mass, dmat:o.dmat, tens:o.tens, asrR:state.asr});
     if(state.src==='AI') return evaluateAI({mass:o.mass, dmat:o.dmat, tens:o.tens, asrR:state.asr});
     return evaluate(k, ctrl(o), caches[k]);
   }
+  function geoNow(){ return state.src==='HS' ? HS_GEOS[state.geo] : null; }
   function hasSp(){ return state.src!=='KV'; }
   function shadeMode(){ return hasSp() ? state.shade : 'fold'; }
   function shadeKind(ks){ return ks.length>1 ? state.shadeK : ks[0]; }
 
   function refs(k){
-    var key = state.src+'|'+HS_MAT+'|'+k+'|'+state.dEnd+'|'+state.asr;
+    var key = state.src+'|'+HS_MAT+'|'+k+'|'+state.dEnd+'|'+state.asr+'|'+(geoNow() ? state.geo : 'pow');
     if(!refMemo[key]){
       var zn = ev({mass:0,dmat:0,geom:0,tens:0},k);
       var en = ev({mass:1,dmat:1,geom:1,tens:1},k);
+      // scale and A1 reference always from the orientation average, so that all geometries share one scale
+      var znP = geoNow() ? ev({mass:0,dmat:0,geom:0,tens:0,pow:true},k) : zn, enP = geoNow() ? ev({mass:1,dmat:1,geom:1,tens:1,pow:true},k) : en;
       var a1 = null;
-      en.forEach(function(l){ if(l.vecs && l.deg===1 && l.p && l.p[2]>0.999 && (!a1 || l.I>a1.I)) a1 = l; });
-      refMemo[key] = {zn:zn, en:en, I0: totalIntensity(zn), a1ref: a1 ? a1.vec : null};
+      enP.forEach(function(l){ if(l.vecs && l.deg===1 && l.p && l.p[2]>0.999 && (!a1 || l.I>a1.I)) a1 = l; });
+      refMemo[key] = {zn:zn, en:en, I0: totalIntensity(znP), a1ref: a1 ? a1.vec : null};
     }
     return refMemo[key];
   }
@@ -951,6 +1125,35 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
   function spNames(){ return SPN[state.src]; }
   function siteLabel(name){ return name==='Se' ? 'Se' : name+' site'; }
 
+  // Powder with the long-range field: average over the direction of q. D2d symmetry (CH and CA): a quarter of the
+  // hemisphere (azimuth 0..90 deg) gives the full average. Polarizations perpendicular to q, parallel and crossed summed.
+  var LRF_N = 120, lrfDirs = null, lrfMemo = {}, lrfCount = 0;
+  function lrfOn(){ return state.src==='HS' && state.geo==='pow'; }
+  function lrfGetDirs(){
+    if(lrfDirs) return lrfDirs;
+    var out = [], g = (Math.sqrt(5)-1)/2;
+    for(var i=0;i<LRF_N;i++){
+      var z = (i+0.5)/LRF_N, rr = Math.sqrt(1-z*z), ph = 0.5*Math.PI*((i*g)%1), q = [rr*Math.cos(ph), rr*Math.sin(ph), z];
+      var t = Math.abs(q[2])<0.9 ? [0,0,1] : [1,0,0];
+      var a = [q[1]*t[2]-q[2]*t[1], q[2]*t[0]-q[0]*t[2], q[0]*t[1]-q[1]*t[0]], na = Math.hypot(a[0],a[1],a[2]); a = a.map(function(v){ return v/na; });
+      var b = [q[1]*a[2]-q[2]*a[1], q[2]*a[0]-q[0]*a[2], q[0]*a[1]-q[1]*a[0]];
+      out.push({q:q, pairs:[{ei:a,es:a,w:0.5},{ei:a,es:b,w:0.5},{ei:b,es:a,w:0.5},{ei:b,es:b,w:0.5}]});
+    }
+    return (lrfDirs = out);
+  }
+  function lrfLines(o, k){            // line list of the powder spectrum with the long-range field (same units as the TO-only list)
+    var key = HS_MAT+'|'+k+'|'+state.asr+'|'+o.mass+'|'+o.dmat+'|'+o.tens;
+    if(lrfMemo[key]) return lrfMemo[key];
+    if(++lrfCount > 60){ lrfMemo = {}; lrfCount = 1; }
+    var ds = lrfGetDirs(), nd = ds.length, out = [];
+    ds.forEach(function(d){
+      evaluateHS(k, {mass:o.mass, dmat:o.dmat, tens:o.tens, asrR:state.asr, geo:{q:d.q, pairs:d.pairs}}).forEach(function(l){
+        out.push({f:l.f, I:l.I/nd, w:l.w, p:l.p, Is:Array.prototype.map.call(l.Is, function(x){ return x/nd; })});
+      });
+    });
+    return (lrfMemo[key] = out);
+  }
+
   function draw(){
     var ks = kinds(), sk = shadeKind(ks), mode = shadeMode(), names = spNames();
     var xmin = 30, xmax = (state.src==='HS' && HS_MAT==='S') ? 360 : 260, xs = []; for(var x=xmin; x<=xmax; x+=0.5) xs.push(x);
@@ -958,10 +1161,11 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     var mx = function(a){ var m=0; for(var i=0;i<a.length;i++) if(a[i]>m) m=a[i]; return m; };
     ks.forEach(function(k){
       var R = refs(k), cur = ev(state,k);
-      var d = {R:R, cur:cur, a1:a1Level(cur, R.a1ref), a1E:a1Level(R.en, R.a1ref), sZ:spectrum(R.zn,R.I0,xs,function(l){return l.I}), sE:spectrum(R.en,R.I0,xs,function(l){return l.I}), sC:spectrum(cur,R.I0,xs,function(l){return l.I})};
+      var lrf = lrfOn(), curS = lrf ? lrfLines(state,k) : cur, znS = lrf ? lrfLines({mass:0,dmat:0,tens:0},k) : R.zn, enS = lrf ? lrfLines({mass:1,dmat:1,tens:1},k) : R.en;
+      var d = {R:R, cur:cur, a1:a1Level(cur, R.a1ref), a1E:a1Level(R.en, R.a1ref), sZ:spectrum(znS,R.I0,xs,function(l){return l.I}), sE:spectrum(enS,R.I0,xs,function(l){return l.I}), sC:spectrum(curS,R.I0,xs,function(l){return l.I})};
       if(k===sk){
-        if(mode==='fold') d.parts = [spectrum(cur,R.I0,xs,compFn('fold'))];
-        else d.parts = [0,1,2].map(function(s){ return spectrum(cur,R.I0,xs,compFn(mode,s)); });
+        if(mode==='fold') d.parts = [spectrum(curS,R.I0,xs,compFn('fold'))];
+        else d.parts = [0,1,2].map(function(s){ return spectrum(curS,R.I0,xs,compFn(mode,s)); });
       }
       var mul = function(a,f){ if(f!==1) for(var q=0;q<a.length;q++) a[q] *= f; };
       if(k===ks[0]) mul(d.sZ, sf('Z')); mul(d.sE, sf('end:'+k)); mul(d.sC, sf('cur:'+k));
@@ -984,7 +1188,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     for(var t=50; t<=xmax; t+=50){ s += '<line x1="'+X(t)+'" x2="'+X(t)+'" y1="'+(m.t+ph)+'" y2="'+(m.t+ph+4)+'" stroke="var(--muted)"/><text x="'+X(t)+'" y="'+(m.t+ph+17)+'" text-anchor="middle">'+t+'</text>'; }
     s += '<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(m.t+ph)+'" y2="'+(m.t+ph)+'" stroke="var(--muted)"/></g>';
     s += '<text class="axis-title" x="'+(m.l+pw/2)+'" y="'+(H-6)+'" text-anchor="middle">Raman shift (cm⁻¹)</text>';
-    s += '<text class="axis-title" transform="translate(11 '+(m.t+ph/2)+') rotate(-90)" text-anchor="middle">Intensity (ZnSe total = 1)</text>';
+    s += '<text class="axis-title" transform="translate(11 '+(m.t+ph/2)+') rotate(-90)" text-anchor="middle">Intensity (ZnSe '+(geoNow()?'powder ':'')+'total = 1)</text>';
     var path = function(a){ var d=''; for(var i=0;i<xs.length;i++) d += (i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(a[i]).toFixed(1); return d; };
     var area = function(a){ return path(a)+'L'+X(xmax)+' '+Y(0)+'L'+X(xmin)+' '+Y(0)+'Z'; };
     // shading of the chosen structure
@@ -1146,12 +1350,12 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
   function viewMat(n){ return n==='obl' ? mmul(Rxm(0.45), mmul(Rym(0.6), BASE.y)) : (VV[n] || BASE[n]).slice(); }
   // the CA cell is stored with its own axes (a along the cubic [110], b along [-110]); this turns it into the cubic frame
   var Q45 = [S2,-S2,0, S2,S2,0, 0,0,1];
-  var rot = {CH:viewMat('obl'), CA:viewMat('obl')}, vscenes = [], cols = null, frameN = 0;
+  var rot = {CH:viewMat('obl'), CA:viewMat('obl'), G:viewMat('obl')}, vscenes = [], gscenes = [], cols = null, frameN = 0;
   function cssv(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim() || '#888'; }
   function getCols(){ return {bond:'#8a8f93', ink:cssv('--ink'), muted:cssv('--muted'), line:cssv('--line'), surface:cssv('--surface'), sp:{In:cssv('--sp-in'), Cu:cssv('--sp-cu'), Se:cssv(sulfMode() ? '--sp-s' : '--sp-se')}, mat:HS_MAT}; }
   function rotateBy(k, dx, dy){
     var M = mmul(Rxm(dy), Rym(dx));
-    (state.linkRot ? ['CH','CA'] : [k]).forEach(function(q){ rot[q] = mmul(M, rot[q]); });
+    (k==='G' ? ['G'] : state.linkRot ? ['CH','CA'] : [k]).forEach(function(q){ rot[q] = mmul(M, rot[q]); });
   }
   var EDGES = [[0,1],[2,3],[4,5],[6,7],[0,2],[1,3],[4,6],[5,7],[0,4],[1,5],[2,6],[3,7]];
   function paint(P, phase){
@@ -1180,7 +1384,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
       var p = pts[pr.i], A = p.A, se = A.nm==='Se', r = (se?0.5:0.36)*S*(1+0.10*p.q[2]/Rs), x = X(p.q), y = Y(p.q);
       var x0 = X(p.q0), y0 = Y(p.q0);
       ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([2,2]); ctx.beginPath(); ctx.arc(x0,y0,r*0.45,0,6.2832); ctx.stroke(); ctx.setLineDash([]);
-      var col = C.sp[A.nm], gr = ctx.createRadialGradient(x-r*.35, y-r*.35, r*.1, x, y, r);
+      var col = (P.sp || C.sp)[A.nm], gr = ctx.createRadialGradient(x-r*.35, y-r*.35, r*.1, x, y, r);
       gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, col); gr.addColorStop(1, col);
       ctx.fillStyle = gr; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 0.8;
       ctx.beginPath(); ctx.arc(x,y,r,0,6.2832); ctx.fill(); ctx.stroke();
@@ -1192,8 +1396,47 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
         ctx.beginPath(); ctx.moveTo(ex,ey); ctx.lineTo(ex-ux*hs-uy*hs*0.5,ey-uy*hs+ux*hs*0.5); ctx.lineTo(ex-ux*hs+uy*hs*0.5,ey-uy*hs-ux*hs*0.5); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
       }
     });
+    if(P.giz) paintGiz(P, pj);
   }
-  function paintAll(){ if(!cols || cols.mat!==HS_MAT || (frameN++ % 120)===0) cols = getCols(); vscenes.forEach(function(P){ paint(P, anim.phase); }); }
+  // axes of the geometry labels, phonon wave vector q and polarization, projected like the structure (cell frame -> screen)
+  function paintGiz(P, pj){
+    var ctx = P.ctx, G = P.giz, C = cols, r = 54, ox = 74, oy = P.H-74, fnt = P.font;
+    var arrow = function(v, col, lw, lab, dbl, dash, sc){
+      var rr = r*(sc||1), q = pj(v), ex = ox+q[0]*rr, ey = oy-q[1]*rr, dx = ex-ox, dy = ey-oy, len = Math.hypot(dx,dy);
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.setLineDash(dash || []);
+      var head = function(x0,y0,x1,y1){ var L = Math.hypot(x1-x0,y1-y0); if(L<4) return; var ux = (x1-x0)/L, uy = (y1-y0)/L, hs = 4+lw*1.6;
+        ctx.setLineDash([]); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-ux*hs-uy*hs*0.5, y1-uy*hs+ux*hs*0.5); ctx.lineTo(x1-ux*hs+uy*hs*0.5, y1-uy*hs-ux*hs*0.5); ctx.closePath(); ctx.fill(); };
+      var sx = dbl ? ox-dx : ox, sy = dbl ? oy-dy : oy;
+      ctx.beginPath(); ctx.moveTo(sx,sy); ctx.lineTo(ex,ey); ctx.stroke(); ctx.setLineDash([]);
+      if(len<5){ ctx.beginPath(); ctx.arc(ox,oy,lw+2, 0, 6.2832); if(q[2]>0) ctx.fill(); else ctx.stroke(); }
+      head(ox,oy,ex,ey); if(dbl) head(ox,oy,sx,sy);
+      if(lab){ var side = sc ? 9 : 0, lx = ex+(len>5 ? dx/len*11 - dy/len*side : 10), ly = ey+(len>5 ? dy/len*11 + dx/len*side : -10);
+        ctx.font = (lw>2 ? '600 ' : '')+'12px '+fnt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lab, lx, ly); }
+    };
+    ctx.save();
+    ctx.globalAlpha = 0.9; ctx.fillStyle = C.surface; ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(ox, oy, r+16, 0, 6.2832); ctx.fill(); ctx.stroke(); ctx.globalAlpha = 1;
+    // polarization angle psi: the plane perpendicular to q (faint circle), the reference e perpendicular to c (dotted), and the arc
+    if(G.pl){
+      var R0 = r*0.62, pt = function(t, rr){ var v = [0,1,2].map(function(i){ return Math.cos(t)*G.pl.a[i]+Math.sin(t)*G.pl.b[i]; }), q = pj(v); return [ox+q[0]*rr, oy-q[1]*rr]; };
+      ctx.strokeStyle = '#0b8a7a'; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.setLineDash([2,3]); ctx.beginPath();
+      for(var j=0;j<=72;j++){ var c0 = pt(j/72*6.2832, R0); if(j) ctx.lineTo(c0[0],c0[1]); else ctx.moveTo(c0[0],c0[1]); } ctx.stroke();
+      ctx.globalAlpha = 0.8; ctx.strokeStyle = C.muted; ctx.setLineDash([3,3]); ctx.beginPath(); var r1 = pt(0,R0), r2 = pt(Math.PI,R0); ctx.moveTo(r2[0],r2[1]); ctx.lineTo(r1[0],r1[1]); ctx.stroke();
+      ctx.setLineDash([]); ctx.globalAlpha = 1; ctx.strokeStyle = '#0b8a7a'; ctx.lineWidth = 1.4; ctx.beginPath();
+      var n = Math.max(2, Math.ceil(Math.abs(G.pl.ang)/0.05));
+      for(var j2=0;j2<=n;j2++){ var c1 = pt(G.pl.ang*j2/n, R0*0.45); if(j2) ctx.lineTo(c1[0],c1[1]); else ctx.moveTo(c1[0],c1[1]); } ctx.stroke();
+      var lm = pt(G.pl.ang/2, R0*0.45+11); ctx.fillStyle = '#0b8a7a'; ctx.font = '12px '+fnt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(G.pl.lab, lm[0], lm[1]);
+    }
+    // draw the parts that point away from the viewer first
+    var items = [];
+    G.ax.forEach(function(a){ items.push({v:a.v, f:function(){ arrow(a.v, C.muted, 1.2, a.lab); }}); });
+    if(G.c) items.push({v:G.c, f:function(){ arrow(G.c, C.muted, 1.2, 'c', false, [2,3]); }});
+    G.e.forEach(function(e){ items.push({v:e.v, f:function(){ arrow(e.v, '#0b8a7a', 2.2, e.lab, true, e.dash, 0.62); }}); });
+    if(G.q) items.push({v:G.q, f:function(){ arrow(G.q, '#d9480f', 3, 'q', false, null, 0.78); }});
+    items.sort(function(a,b){ return pj(a.v)[2]-pj(b.v)[2]; }).forEach(function(it){ it.f(); });
+    ctx.restore();
+  }
+  function paintAll(){ if(!cols || cols.mat!==HS_MAT || (frameN++ % 120)===0) cols = getCols(); vscenes.concat(gscenes).forEach(function(P){ if(P.ctx && P.ctx.canvas.offsetParent) paint(P, anim.phase); }); }
   // the animation runs only while the ball-and-stick panel is on screen in a visible tab (at most ~60 fps); otherwise
   // nothing is drawn, and the panel is repainted as soon as it comes back into view
   var vibOn = true, tPaint = -1e9;
@@ -1206,14 +1449,15 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     if(anim.last && active){
       var dt = Math.min(0.1,(ts-anim.last)/1000);
       if(state.play) anim.phase += dt * 2*Math.PI * 0.8 * state.speed;
-      if(state.spin){ var M = Rym(dt*0.7); ['CH','CA'].forEach(function(q){ rot[q] = mmul(M, rot[q]); }); }
+      if(state.spin){ var M = Rym(dt*0.7); ['CH','CA','G'].forEach(function(q){ rot[q] = mmul(M, rot[q]); }); }
     }
     anim.last = active ? ts : 0;
     paintAll();
-    if(active && vscenes.length) anim.raf = requestAnimationFrame(loop);
+    if(active && (vscenes.length || gscenes.length)) anim.raf = requestAnimationFrame(loop);
   }
   function kick(){ if(!anim.raf) anim.raf = requestAnimationFrame(loop); }
-  if(window.IntersectionObserver) new IntersectionObserver(function(es){ vibOn = es[es.length-1].isIntersecting; if(vibOn) kick(); }).observe($('vib'));
+  var visM = {};
+  if(window.IntersectionObserver){ var vio = new IntersectionObserver(function(es){ es.forEach(function(e){ visM[e.target.id] = e.isIntersecting; }); vibOn = Object.keys(visM).some(function(q){ return visM[q]; }); if(vibOn) kick(); }); ['vib','gv'].forEach(function(id){ if($(id)) vio.observe($(id)); }); }
   document.addEventListener('visibilitychange', function(){ if(!document.hidden) kick(); });
 
   // ---------- symmetry of the picked line: Γ of the CH or CA cell, point group D2d ----------
@@ -1422,7 +1666,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     $('dm-hi').textContent = hs ? 'CuInSe₂ (HSE06)' : cr ? 'CuInSe₂ (CRYSTAL)' : qe ? 'CuInSe₂ (QE)' : 'CuInSe₂ fit';
     $('lk-box').hidden = ai; $('dend-row').hidden = ai; $('asr-row').hidden = !ai;
     $('note-ai').hidden = !qe; $('note-cr').hidden = !cr; $('note-hs').hidden = !hs; $('note-kv').hidden = ai; $('corner-panel').hidden = !ai; $('check-det').hidden = !(cr||hs);
-    $('corner-title').textContent = 'Each ingredient on its own: the eight corners of the cube ('+(cr?'CRYSTAL, '+(state.kind==='BOTH'?'CH':kn)+' cell, ':hs?'HSE06, '+(state.kind==='BOTH'?'CH':kn)+' cell, ':'QE, ')+'ZnSe total = 1)';
+    $('corner-title').textContent = 'Each ingredient on its own: the eight corners of the cube ('+(cr?'CRYSTAL, '+(state.kind==='BOTH'?'CH':kn)+' cell, ':hs?'HSE06, '+(state.kind==='BOTH'?'CH':kn)+' cell, ':'QE, ')+'ZnSe total = 1, orientation average)';
     $('corner-note').innerHTML = hs ? 'Corner (tensor, masses, forces) = (ZnSe or '+(state.kind==='BOTH'?'CH':kn)+', …). Both ends are HSE06 calculations in the same cell; the last row is the CuInSe₂ calculation itself, checked against <code>dynmat.x</code> below. Folded means weight outside the zinc-blende Γ subspace. The second table swaps the tensor of one species at a time (masses and forces of ZnSe).' : cr ? 'Corner (tensor, masses, forces) = (ZnSe or '+(state.kind==='BOTH'?'CH':kn)+', …). The last row is the CRYSTAL calculation itself; its lines are checked against the CRYSTAL output below. Folded means weight outside the zinc-blende Γ subspace. The second table swaps the tensor of one species at a time (masses and forces of ZnSe).' : 'These eight settings reproduce the eight <code>spec_*.dat</code> files you supplied to within 0.13 % of the peak height. Folded means weight outside the zinc-blende Γ subspace. The second table swaps the tensor of one species at a time (masses and forces of ZnSe).';
     $('btn-ca').disabled = qe; $('btn-ca').style.opacity = qe ? .45 : 1; $('btn-both').disabled = qe; $('btn-both').style.opacity = qe ? .45 : 1; $('ca-note').hidden = !qe;
     $('o-mass').textContent = state.mass.toFixed(2);
@@ -1587,7 +1831,596 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
   $('c-dfold').addEventListener('change', function(){ drawDisp(18); });
   $('c-dgam').addEventListener('change', function(){ drawDisp(18); });
 
-  function update(){ if(state.link) state.geom = state.dmat; syncUI(); renderCorners(); draw(); scheduleDisp(); }
+
+  // ---- separate panel: Raman spectra on oriented samples (HSE06 end point) ----
+  var gp = {kind:'BOTH', ori:'par', y:'lin', pow:true, powMode:'nac', sticks:true, theta:90, phi:0, psi:0, pol:['b','a']}, gpMemo = {};
+  var GP_IRR = ['A1','A2','B1','B2','E'], GP_IRC = {A1:'#1d1d1f', B1:'#2e9e44', B2:'#7b3fc4', E:'#e08a00'}, GP_IRN = {A1:'A₁', A2:'A₂', B1:'B₁', B2:'B₂', E:'E'};
+  var GP_KC = {CH:'#2a78d6', get CA(){ return HS_MAT==='S' ? '#d6338a' : '#c0392b'; }};   // CA: red for CuInSe2, magenta for CuInS2
+  function gpIrc(ir){ return ir==='A1' ? 'var(--ink)' : GP_IRC[ir]; }
+  // ---- geometry from the light direction (theta from c, azimuth phi) and the polarization choice ----
+  function gpVecs(){
+    var t = gp.theta*Math.PI/180, p = gp.phi*Math.PI/180;
+    var k = [Math.sin(t)*Math.cos(p), Math.sin(t)*Math.sin(p), Math.cos(t)];
+    var ea = [-Math.sin(p), Math.cos(p), 0];                               // perpendicular to c and to k
+    var eb = [k[1]*ea[2]-k[2]*ea[1], k[2]*ea[0]-k[0]*ea[2], k[0]*ea[1]-k[1]*ea[0]];   // in the plane of k and c
+    var s = gp.psi*Math.PI/180, cs = Math.cos(s), sn = Math.sin(s);         // rotate both polarizations by psi about k
+    if(sn!==0){ var a2 = [0,1,2].map(function(i){ return cs*ea[i]+sn*eb[i]; }), b2 = [0,1,2].map(function(i){ return -sn*ea[i]+cs*eb[i]; }); ea = a2; eb = b2; }
+    return {k:k, ea:ea, eb:eb};
+  }
+  function gpGeo(pol){
+    var v = gpVecs();
+    return pol==='a' ? {q:v.k, ei:v.ea, es:v.ea} : pol==='b' ? {q:v.k, ei:v.eb, es:v.eb} : {q:v.k, ei:v.ea, es:v.eb};
+  }
+  // Porto symbols of the axes of the conventional cell and of the 45-degree axes x' = [110], y' = [-110]
+  var GP_AX = (function(){ var r = Math.SQRT1_2, L = [['x',[1,0,0]],['y',[0,1,0]],['z',[0,0,1]],['x′',[r,r,0]],['y′',[-r,r,0]]], out = [];
+    L.forEach(function(a){ out.push([a[0], a[1], 1]); out.push([a[0], a[1].map(function(x){ return -x; }), -1]); }); return out; })();
+  function gpAxName(v){             // [symbol, sign] of a named axis along v, or null
+    for(var i=0;i<GP_AX.length;i++){ var a = GP_AX[i][1]; if(Math.abs(a[0]-v[0])<1e-4 && Math.abs(a[1]-v[1])<1e-4 && Math.abs(a[2]-v[2])<1e-4) return [GP_AX[i][0], GP_AX[i][2]]; }
+    return null;
+  }
+  function gpSpecial(){              // named directions: [k symbol, e_a symbol, e_b symbol, sign of k] or a face label
+    var v = gpVecs(), k = gpAxName(v.k), a = gpAxName(v.ea), b = gpAxName(v.eb);
+    if(k && a && b) return [k[0], a[0], b[0], k[1]];
+    var near = function(x,y){ return Math.abs(x-y)<0.01; }, ph = ((gp.phi%360)+360)%360;
+    var ps = ((gp.psi%180)+180)%180;
+    if(near(gp.theta,54.7356) && near(ph,45) && near(ps,0)) return {face:'(112) face', a:'e along [1̄10]', b:'e along [1̄1̄1]'};   // CH indices (c = 2a)
+    if(near(gp.theta,54.7356) && near(ph%90,45) && near(ps,0)) return {face:'(112)-type face', a:'e ⊥ c', b:'e tilted towards c'};
+    if(near(gp.theta,0)) return {c:true};
+    return null;
+  }
+  function gpPorto(pol){
+    var sp = gpSpecial(), bar = function(c){ return c.length>1 ? c[0]+'̄'+c.slice(1) : c+'̄'; };
+    if(sp && Array.isArray(sp)){ var e = pol==='a' ? sp[1]+sp[1] : pol==='b' ? sp[2]+sp[2] : (sp[0]==='z' ? sp[2]+sp[1] : sp[1]+sp[2]);
+      return sp[3]>0 ? sp[0]+'('+e+')'+bar(sp[0]) : bar(sp[0])+'('+e+')'+sp[0]; }
+    if(sp && sp.face) return sp.face+', '+(pol==='a' ? sp.a : pol==='b' ? sp.b : 'crossed');
+    if(sp && sp.c){ var ang = function(d){ return +(((d%180)+180)%180).toFixed(1)+'°'; };
+      var f = gp.phi+gp.psi; return 'light along c, '+(pol==='a' ? 'e at '+ang(f+90) : pol==='b' ? 'e at '+ang(f) : 'crossed, e at '+ang(f+90)+' / '+ang(f))+' from [100]'; }
+    return 'light at θ = '+(+gp.theta.toFixed(1))+'°, φ = '+(+gp.phi.toFixed(1))+'°'+(gp.psi ? ', ψ = '+(+gp.psi.toFixed(1))+'°' : '');
+  }
+  var GP_POLN = {a:'parallel, e perpendicular to c', b:'parallel, e tilted towards c', x:'crossed'};
+  function gpPolDesc(pol){
+    var t = gp.theta, ps = ((gp.psi%180)+180)%180;
+    if(Math.abs(t)>=0.01 && ps>0.01){ var d = function(x){ return +(x%180).toFixed(1)+'°'; };
+      return pol==='a' ? 'parallel, e at ψ = '+d(ps)+' from e ⊥ c' : pol==='b' ? 'parallel, e at ψ + 90° = '+d(ps+90)+' from e ⊥ c' : 'crossed'; }
+    if(pol==='b' && Math.abs(t-90)<0.01) return 'parallel, e along c';
+    if(pol==='b' && Math.abs(t)<0.01) return 'parallel, e perpendicular to c (rotated by 90°)';
+    return GP_POLN[pol];
+  }
+  // ---- evaluation, memoized by geometry ----
+  function gpKey(geo){ return geo ? [geo.q,geo.ei,geo.es].map(function(v){ return v.map(function(x){ return x.toFixed(5); }).join(','); }).join('|') : 'pow'; }
+  function gpEval(k, geo, ori){
+    var key = HS_MAT+'|'+k+'|'+gpKey(geo)+'|'+(k==='CA'?ori:'')+'|'+state.asr;
+    if(!gpMemo[key]) gpMemo[key] = evaluateHS(k, {mass:1, dmat:1, tens:1, asrR:state.asr, geo:geo, caOri:ori});
+    return gpMemo[key];
+  }
+  function gpSets(k, geo){           // level sets with weights: the in-plane CA case is an equal mixture of two domain variants
+    if(k==='CA' && geo && gp.ori==='ip') return [[gpEval(k,geo,'ipy'),0.5,'ipy'],[gpEval(k,geo,'ipx'),0.5,'ipx']];
+    var o = k==='CA' ? gp.ori : 'par';
+    return [[gpEval(k, geo, o),1,o]];
+  }
+  function gpA1ref(k){
+    var en = gpEval(k,null,'par'), a1 = null;
+    en.forEach(function(l){ if(l.vecs && l.deg===1 && l.p && l.p[2]>0.999 && (!a1 || l.I>a1.I)) a1 = l; });
+    return a1 ? a1.vec : null;
+  }
+  function gpI0(k){                  // unit: orientation-averaged CH A1 line per formula unit (CH cell = 2 f.u., CA cell = 1 f.u.)
+    var key = HS_MAT+'|CHA1|'+state.asr;
+    if(!gpMemo[key]){ var a1 = a1Level(gpEval('CH',null,'par'), gpA1ref('CH')); gpMemo[key] = a1 ? a1.I/2 : 1; }
+    return gpMemo[key]*(k==='CH' ? 2 : 1);
+  }
+  function gpOps(k){                // D2d operations of the CuInX2 cell (cell frame, z = c)
+    var key = HS_MAT+'|ops|'+k, a = GEO_HS[k];
+    if(gpMemo[key]===undefined) gpMemo[key] = cellSym({L:a.LC, pos:a.posC, ty:a.ty});
+    return gpMemo[key];
+  }
+  // irrep weights of a level from the D2d projection operators P = (d/8) sum_g chi(g) O(g); also valid for single
+  // partners of E and for LO or mixed TO-LO modes, whose eigenvectors need not carry a full irrep
+  function gpIrrW(ops, l){
+    var w = [0,0,0,0,0]; if(!ops || !l.vecs) return null;
+    var dim = [1,1,1,1,2];
+    l.vecs.forEach(function(v){
+      var N = v.length/3, n2 = 0, tg = [0,0,0,0,0]; for(var c=0;c<v.length;c++) n2 += v[c]*v[c]; if(!(n2>0)) return;
+      ops.forEach(function(o){ var t = 0;
+        for(var i=0;i<N;i++){ var j = o.perm[i]; for(var q=0;q<3;q++) t += v[3*j+q]*(o.R[q][0]*v[3*i]+o.R[q][1]*v[3*i+1]+o.R[q][2]*v[3*i+2]); }
+        tg[o.c] += t/n2; });
+      D2D.irr.forEach(function(ir, a){ var x = 0; ir[1].forEach(function(ch, c){ x += ch*tg[c]; }); w[a] += dim[a]*x/8/l.vecs.length; });
+    });
+    return w;
+  }
+  // longitudinal fraction of a polar level: P = sum_s Z*_s u_s (cell frame), L = |q.P|^2/|P|^2; null for a non-polar level
+  function gpLong(k, l, q){
+    if(!l.vecs) return null;
+    var Zs = HSD[k].C.Zs, Ls = 0, cnt = 0;
+    l.vecs.forEach(function(v){
+      var N = v.length/3, P = [0,0,0], n2 = 0;
+      for(var c=0;c<v.length;c++) n2 += v[c]*v[c];
+      for(var s2=0;s2<N;s2++) for(var al=0;al<3;al++) for(var be=0;be<3;be++) P[al] += Zs[s2][al][be]*v[3*s2+be];
+      var p2 = P[0]*P[0]+P[1]*P[1]+P[2]*P[2]; if(!(n2>0) || p2/n2 < 1e-3) return;
+      if(!q){ cnt++; return; }
+      var qp = q[0]*P[0]+q[1]*P[1]+q[2]*P[2]; Ls += qp*qp/p2; cnt++;
+    });
+    return cnt ? Ls/cnt : null;
+  }
+  function gpLinesOne(k, geo){       // merged line list {f, I (units of I0), a1, irr, iw, lt (TO/LO/mixed), lf}
+    var I0 = gpI0(k), ref = gpA1ref(k), ops = gpOps(k), out = [];
+    gpSets(k, geo).forEach(function(sw){
+      var a1 = a1Level(sw[0], ref), q = geo ? hsGeoCell(k, geo, sw[2]).q : null;
+      sw[0].forEach(function(l){
+        var iw = gpIrrW(ops, l), ia = 0; if(iw) for(var a=1;a<5;a++) if(iw[a]>iw[ia]) ia = a;
+        var lf = gpLong(k, l, q), lt = lf===null ? null : (lf>0.95 ? 'LO' : lf<0.05 ? 'TO' : 'mixed');
+        out.push({f:l.f, I:Math.max(l.I,0)*sw[1]/I0, a1:l===a1, irr:iw ? GP_IRR[ia] : null, iw:iw, lt:lt, lf:lf, lv:l, ori:sw[2]});
+      });
+    });
+    out.sort(function(a,b){ return a.f-b.f; });
+    var m = [];               // merge lines closer than 0.05 cm-1 (the same mode in both CA variants)
+    out.forEach(function(l){ var p = m[m.length-1]; if(p && Math.abs(p.f-l.f)<0.05 && p.a1===l.a1 && p.irr===l.irr && p.lt===l.lt){ if(l.I>p.I){ p.lv = l.lv; p.ori = l.ori; } p.I += l.I; } else m.push(l); });
+    return m;
+  }
+  // Powder with the long-range field: average over the direction of q in the crystal (Fibonacci grid on a hemisphere,
+  // q and -q are equivalent). Unpolarized backscattering: q along the light, e_i and e_s in the plane perpendicular
+  // to q; the average over the in-plane angle of e_i, summed over parallel and crossed e_s, is (1/2) sum_{a,b} (a.R.b)^2
+  // with a, b the two unit vectors perpendicular to q. Without the long-range term this is the usual (45 a^2 + 7 g^2)/45.
+  var GP_NDIR = 240;
+  function gpDirs(){
+    if(gpMemo.dirs) return gpMemo.dirs;
+    var out = [], ga = Math.PI*(3-Math.sqrt(5));
+    for(var i=0;i<GP_NDIR;i++){
+      var z = (i+0.5)/GP_NDIR, rr = Math.sqrt(1-z*z), ph = i*ga, q = [rr*Math.cos(ph), rr*Math.sin(ph), z];
+      var t = Math.abs(q[2])<0.9 ? [0,0,1] : [1,0,0];
+      var a = [q[1]*t[2]-q[2]*t[1], q[2]*t[0]-q[0]*t[2], q[0]*t[1]-q[1]*t[0]], na = Math.hypot(a[0],a[1],a[2]); a = a.map(function(v){ return v/na; });
+      var b = [q[1]*a[2]-q[2]*a[1], q[2]*a[0]-q[0]*a[2], q[0]*a[1]-q[1]*a[0]];
+      out.push({q:q, pairs:[{ei:a,es:a,w:0.5},{ei:a,es:b,w:0.5},{ei:b,es:a,w:0.5},{ei:b,es:b,w:0.5}]});
+    }
+    return (gpMemo.dirs = out);
+  }
+  function gpPowder(k, mode){        // raw line list of the powder spectrum ('nac': with the long-range field, 'to': TO only)
+    if((mode || gp.powMode)==='to') return gpLinesOne(k, null);
+    var key = HS_MAT+'|'+k+'|powNAC|'+state.asr;
+    if(gpMemo[key]) return gpMemo[key];
+    var I0 = gpI0(k), raw = [], dirs = gpDirs();
+    dirs.forEach(function(d){
+      evaluateHS(k, {mass:1, dmat:1, tens:1, asrR:state.asr, geo:{q:d.q, pairs:d.pairs}}).forEach(function(l){ raw.push({f:l.f, I:Math.max(l.I,0)/I0/dirs.length}); });
+    });
+    return (gpMemo[key] = raw);
+  }
+  // Branches over the directions of q (with the long-range field): in each direction the modes are sorted by frequency,
+  // branch j is the j-th mode. A branch whose frequency changes with q (polar: TO, LO or mixed) gives a shaded band.
+  function gpBranches(k){
+    var key = HS_MAT+'|'+k+'|branches|'+state.asr;
+    if(gpMemo[key]) return gpMemo[key];
+    var I0 = gpI0(k), dirs = gpDirs(), F = [], Iq = [];
+    dirs.forEach(function(d){
+      var fl = [];
+      evaluateHS(k, {mass:1, dmat:1, tens:1, asrR:state.asr, geo:{q:d.q, pairs:d.pairs}}).forEach(function(l){ var g = l.deg || 1; for(var c=0;c<g;c++) fl.push([l.f, Math.max(l.I,0)/g/I0]); });
+      fl.sort(function(a,b){ return a[0]-b[0]; });
+      fl.forEach(function(x, j){ (F[j] = F[j] || []).push(x[0]); (Iq[j] = Iq[j] || []).push(x[1]); });
+    });
+    var TO = gpLinesOne(k, null), bands = [];
+    F.forEach(function(fs, j){
+      var lo = Math.min.apply(null, fs), hi = Math.max.apply(null, fs), im = Math.max.apply(null, Iq[j]);
+      if(hi-lo < 0.3 || im < GP_ALLOW) return;
+      var irr = [];
+      TO.forEach(function(l){ if(l.lt && l.irr && l.f>=lo-0.3 && l.f<=hi+0.3 && irr.indexOf(l.irr)<0) irr.push(l.irr); });
+      bands.push({lo:lo, hi:hi, f:fs, irr:irr});
+    });
+    return (gpMemo[key] = {F:F, bands:bands});
+  }
+  function gpDirFor(k, f){           // the direction of q (and the frequency) at which a mode lies closest to f
+    var B = gpBranches(k), dirs = gpDirs(), best = null;
+    B.F.forEach(function(fs){ fs.forEach(function(x, di){ var dd = Math.abs(x-f); if(!best || dd<best.d-1e-9) best = {d:dd, di:di, f:x}; }); });
+    return best ? {q:dirs[best.di].q, f:best.f} : null;
+  }
+  function gpLtTxt(l){ return !l.lt ? '' : l.lt==='mixed' ? 'mixed TO–LO ('+(100*l.lf).toFixed(0)+' % LO)' : l.lt; }
+  function gpIrrTxt(l){             // "E", or "E 74 % + B₂ 26 %" for a mode that mixes irreps
+    if(!l.irr) return '';
+    var parts = []; l.iw.forEach(function(x, a){ if(x>0.05) parts.push([x, a]); }); parts.sort(function(a,b){ return b[0]-a[0]; });
+    if(parts.length<=1 || parts[0][0]>0.95) return GP_IRN[l.irr];
+    return parts.map(function(p){ return GP_IRN[GP_IRR[p[1]]]+' '+(100*p[0]).toFixed(0)+' %'; }).join(' + ');
+  }
+  var GP_ALLOW = 5e-4;               // a line counts as allowed in a geometry above this intensity (CH powder A1 = 1)
+  function gpSpec(lines, xs){
+    var g = state.gamma/2, out = new Float64Array(xs.length);
+    lines.forEach(function(l){ var w = l.I*g*g; if(l.I<1e-7) return; for(var i=0;i<xs.length;i++){ var d = xs[i]-l.f; out[i] += w/(d*d+g*g); } });   // unit peak height: a line of intensity I peaks at I
+    return out;
+  }
+  function gpSync(){
+    document.querySelectorAll('#gp-mat button').forEach(function(b){ b.setAttribute('aria-checked', b.getAttribute('data-mat')===HS_MAT ? 'true' : 'false'); });
+    document.querySelectorAll('#gp-kind button').forEach(function(b){ b.setAttribute('aria-checked', b.getAttribute('data-k')===gp.kind ? 'true' : 'false'); });
+    document.querySelectorAll('#gp-pre button').forEach(function(b){ b.setAttribute('aria-pressed', (Math.abs(+b.getAttribute('data-t')-gp.theta)<0.01 && Math.abs(+b.getAttribute('data-p')-gp.phi)<0.01 && Math.abs(gp.psi)<0.01) ? 'true' : 'false'); });
+    $('gp-theta').value = gp.theta; $('gp-phi').value = gp.phi; $('gp-psi').value = gp.psi;
+    if(document.activeElement!==$('gp-psi-n')) $('gp-psi-n').value = +gp.psi.toFixed(2);
+    if(document.activeElement!==$('gp-theta-n')) $('gp-theta-n').value = +gp.theta.toFixed(2);
+    if(document.activeElement!==$('gp-phi-n')) $('gp-phi-n').value = +gp.phi.toFixed(2);
+    var kv = gpVecs().k; $('gp-kvec').textContent = 'q along ('+kv.map(function(x){ return (Math.abs(x)<5e-4 ? 0 : x).toFixed(3); }).join(', ')+')';
+  }
+  function gpPolSelect(idx){
+    var h = '<select data-i="'+idx+'" aria-label="Polarization of graph '+(idx+1)+'">';
+    ['a','b','x'].forEach(function(p){ h += '<option value="'+p+'"'+(gp.pol[idx]===p?' selected':'')+'>'+gpPolDesc(p)+'</option>'; });
+    return h+'</select>';
+  }
+  function gpDrawPowder(ks, xs, xmin, xmax, W, m, mat){   // powder spectrum in its own graph, scaled to its own maximum
+    var gh = $('gp-gp'), box = $('gp-cp');
+    gh.hidden = box.hidden = !gp.pow; if(!gp.pow){ box.innerHTML = ''; return; }
+    var P = {}, P2 = {}, ymax = 0;
+    ks.forEach(function(k){
+      P[k] = gpSpec(gpPowder(k, gp.powMode==='to' ? 'to' : 'nac'), xs);
+      if(gp.powMode==='both') P2[k] = gpSpec(gpPowder(k, 'to'), xs);
+      [P[k], P2[k]].forEach(function(a){ if(a) for(var i=0;i<a.length;i++) if(a[i]>ymax) ymax = a[i]; });
+    });
+    ymax = (ymax>0 ? ymax : 1)*1.08;   // scaled to its own maximum (no rounding up)
+    var sw = function(c,dash,w){ return '<svg width="26" height="8" aria-hidden="true"><line x1="1" x2="25" y1="4" y2="4" stroke="'+c+'" stroke-width="'+(w||2)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+' stroke-linecap="round"/></svg>'; };
+    var opts = [['nac','with long-range field (LO, TO and mixed modes)'],['to','TO only (conventional)'],['both','both, for comparison']];
+    gh.innerHTML = '<span class="k">Powder:</span> <b>orientation average</b> <select id="gp-powmode" aria-label="How the powder spectrum is computed">'
+      + opts.map(function(o){ return '<option value="'+o[0]+'"'+(gp.powMode===o[0]?' selected':'')+'>'+o[1]+'</option>'; }).join('') + '</select>'
+      + (gp.powMode==='both' ? ' <span class="k" style="white-space:nowrap">'+sw('var(--muted)','')+'with field '+sw('var(--muted)','6 4',1.6)+'TO only</span>' : '');
+    $('gp-powmode').addEventListener('change', function(e){ gp.powMode = e.target.value; drawGP(); });
+    var H = W<520 ? 200 : 230, pw = W-m.l-m.r, ph = H-m.t-m.b, sq = gp.y==='sqrt';
+    var X = function(v){ return m.l+(v-xmin)/(xmax-xmin)*pw; };
+    var Y = function(v){ var f = Math.max(v,0)/ymax; if(sq) f = Math.sqrt(f); if(f>1.02) f = 1.02; return m.t+ph*(1-f); };
+    var st = (function(r){ var e = Math.pow(10, Math.floor(Math.log10(r))), f = r/e; return (f<=1 ? 1 : f<=2 ? 2 : f<=2.5 ? 2.5 : f<=5 ? 5 : 10)*e; })(ymax/(sq ? 2 : 4)), yt = [];
+    if(sq) yt = [0,0.01,0.05,0.2,0.5,1].map(function(f){ return +(f*ymax).toPrecision(1); }).filter(function(v,i,a){ return v<=ymax && a.indexOf(v)===i; });
+    else for(var v=0; v<=ymax*1.0001; v+=st) yt.push(+v.toPrecision(6));
+    var path = function(a){ var d = ''; for(var i=0;i<xs.length;i++) d += (i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(a[i]).toFixed(1); return d; };
+    var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Powder Raman spectrum of '+mat+'"><g class="axis">';
+    yt.forEach(function(v){ var y = Y(v); s += '<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line-soft)" stroke-width="1"/><text x="'+(m.l-6)+'" y="'+(y+4)+'" text-anchor="end">'+(v===0?'0':fmt(v))+'</text>'; });
+    for(var t=50; t<=xmax; t+=50) s += '<line x1="'+X(t)+'" x2="'+X(t)+'" y1="'+(m.t+ph)+'" y2="'+(m.t+ph+4)+'" stroke="var(--muted)"/><text x="'+X(t)+'" y="'+(m.t+ph+17)+'" text-anchor="middle">'+t+'</text>';
+    s += '<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(m.t+ph)+'" y2="'+(m.t+ph)+'" stroke="var(--muted)"/></g>';
+    s += '<text class="axis-title" x="'+(m.l+pw/2)+'" y="'+(H-4)+'" text-anchor="middle">Raman shift (cm⁻¹)</text>';
+    s += '<text class="axis-title" transform="translate(11 '+(m.t+ph/2)+') rotate(-90)" text-anchor="middle">Intensity</text>';
+    var TL = {}, BD = {}, showB = gp.sticks && gp.powMode!=='to';
+    ks.forEach(function(k){
+      TL[k] = gp.sticks ? gpLinesOne(k, null).filter(function(l){ return gpShown(l, xmin, xmax); }) : [];
+      BD[k] = showB ? gpBranches(k).bands.filter(function(b){ return b.hi>=xmin && b.lo<=xmax; }) : [];
+      BD[k].forEach(function(b){ var x0 = X(Math.max(b.lo,xmin)), x1 = X(Math.min(b.hi,xmax)); if(x1-x0<2){ x0 -= 1; x1 += 1; }
+        s += '<rect x="'+x0.toFixed(1)+'" y="'+m.t+'" width="'+(x1-x0).toFixed(1)+'" height="'+ph+'" fill="'+GP_KC[k]+'" opacity="0.13"/>'; });
+      TL[k].forEach(function(l){
+        s += '<line x1="'+X(l.f).toFixed(1)+'" x2="'+X(l.f).toFixed(1)+'" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="'+gpIrc(l.irr)+'" stroke-width="1.4" opacity="'+(0.2+0.6*Math.min(1, Math.sqrt(l.I/0.1))).toFixed(2)+'"'+(k==='CA' && ks.length>1 ? ' stroke-dasharray="2 3"' : '')+'/>'; });
+    });
+    if(gvSel && gvSel.gi===2 && ks.indexOf(gvSel.k)>=0 && gvSel.f>=xmin && gvSel.f<=xmax){ var xs0 = X(gvSel.f).toFixed(1);
+      s += '<line x1="'+xs0+'" x2="'+xs0+'" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="var(--focus)" stroke-width="5" opacity="0.22"/><path d="M'+(+xs0-5)+' '+m.t+'L'+(+xs0+5)+' '+m.t+'L'+xs0+' '+(m.t+7)+'Z" fill="var(--focus)"/>'; }
+    if(gp.powMode==='both') ks.forEach(function(k){ s += '<path d="'+path(P2[k])+'" fill="none" stroke="'+GP_KC[k]+'" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.85"/>'; });
+    ks.forEach(function(k){ s += '<path d="'+path(P[k])+'" fill="none" stroke="'+GP_KC[k]+'" stroke-width="2" stroke-linejoin="round"/>'; });
+    s += '<line class="gp-xh" x1="0" x2="0" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>';
+    s += '<rect class="gp-hit" x="'+m.l+'" y="'+m.t+'" width="'+pw+'" height="'+ph+'" fill="transparent" style="cursor:crosshair"/></svg>';
+    box.innerHTML = s+'<div class="gp-tip" hidden></div>';
+    var svg = box.querySelector('svg'), hit = box.querySelector('.gp-hit'), xh = box.querySelector('.gp-xh'), tip = box.querySelector('.gp-tip');
+    var nearest = function(px, lim){ var best = null, bd = lim;
+      ks.forEach(function(k){ TL[k].forEach(function(l){ var dd = Math.abs(X(l.f)-px); if(dd<bd-0.5 || (best && Math.abs(dd-bd)<=0.5 && l.I>best.l.I)){ bd = Math.min(bd,dd); best = {k:k, l:l}; } }); });
+      return best; };
+    var bandsAt = function(f){ var out = []; ks.forEach(function(k){ BD[k].forEach(function(b){ if(f>=b.lo-0.5 && f<=b.hi+0.5) out.push({k:k, b:b}); }); }); return out; };
+    var irrNames = function(a){ return a.map(function(x){ return GP_IRN[x]; }).join('/'); };
+    var pick = function(px, f){         // what a click at px picks: a mode line (within 8 px), else a band, else the nearest line
+      var nb = nearest(px, 8); if(nb) return {k:nb.k, f:nb.l.f, l:nb.l};
+      var bs = bandsAt(f); if(bs.length) return {k:bs[0].k, f:f, b:bs[0].b};
+      return null; };
+    hit.addEventListener('pointermove', function(ev){
+      var r = svg.getBoundingClientRect(), px = (ev.clientX-r.left)*(W/r.width), f = xmin+(px-m.l)/pw*(xmax-xmin);
+      if(f<xmin || f>xmax){ xh.setAttribute('visibility','hidden'); tip.hidden = true; return; }
+      var nb = nearest(px, 8), xx = nb ? X(nb.l.f) : px, h = '<div class="f">'+(nb ? nb.l.f : f).toFixed(1)+' cm⁻¹</div>';
+      xh.setAttribute('x1', xx); xh.setAttribute('x2', xx); xh.setAttribute('visibility', 'visible');
+      if(nb) ks.forEach(function(k){ TL[k].forEach(function(l){ if(Math.abs(X(l.f)-xx)>2) return;
+        h += '<div><i style="background:'+gpIrc(l.irr)+';border-radius:1px;width:3px;height:10px"></i>'+k+' '+l.f.toFixed(1)+' '+(l.a1 ? 'A₁ (zone-folded)' : gpIrrTxt(l)+(l.lt ? ', TO' : ''))+'</div>'; }); });
+      bandsAt(nb ? nb.l.f : f).forEach(function(x){
+        h += '<div><i style="background:'+GP_KC[x.k]+';opacity:0.5;border-radius:1px;width:8px;height:10px"></i>'+x.k+' '+x.b.lo.toFixed(1)+'–'+x.b.hi.toFixed(1)+' cm⁻¹: polar '+irrNames(x.b.irr)+' modes, TO, LO or mixed depending on the direction of q</div>'; });
+      var pk = pick(px, f); hit.style.cursor = pk ? 'pointer' : 'crosshair';
+      if(pk) h += '<div style="margin-top:4px;color:var(--focus)">click: show the '+pk.k+' phonon '+(pk.b ? 'of this band' : 'at '+pk.f.toFixed(1)+' cm⁻¹')+' below</div>';
+      tip.innerHTML = h; tip.hidden = false;
+      var tx = xx*(r.width/W)+12; if(tx+260>r.width) tx = xx*(r.width/W)-272; if(tx<0) tx = 4; tip.style.left = tx+'px'; tip.style.top = '8px';
+    });
+    hit.addEventListener('pointerleave', function(){ xh.setAttribute('visibility','hidden'); tip.hidden = true; });
+    hit.addEventListener('click', function(ev){
+      var r = svg.getBoundingClientRect(), px = (ev.clientX-r.left)*(W/r.width), f = xmin+(px-m.l)/pw*(xmax-xmin), pk = pick(px, f);
+      if(!pk) return;
+      var d = gpDirFor(pk.k, pk.f); if(!d) return;
+      gvPick(pk.k, d.f, 2, true, d.q);
+    });
+  }
+  function drawGP(){
+    if(!$('gp-c0')) return;
+    gpSync();
+    var sul = HS_MAT==='S', mat = sul ? 'CuInS₂' : 'CuInSe₂';
+    $('gp-title').textContent = 'Raman spectra on oriented samples: '+mat+' (HSE06)';
+    var ks = gp.kind==='BOTH' ? ['CH','CA'] : [gp.kind];
+    var xmin = 30, xmax = sul ? 360 : 260, xs = []; for(var x=xmin; x<=xmax; x+=0.5) xs.push(x);
+    // data for both graphs, common y scale
+    var G = [0,1].map(function(gi){ var geo = gpGeo(gp.pol[gi]), d = {geo:geo, L:{}, S:{}, P:{}, P2:{}};
+      ks.forEach(function(k){ d.L[k] = gpLinesOne(k, geo); d.S[k] = gpSpec(d.L[k], xs); });
+      return d; });
+    var ymax = 0;
+    G.forEach(function(d){ ks.forEach(function(k){ [d.S[k], d.P[k], d.P2[k]].forEach(function(a){ if(a) for(var i=0;i<a.length;i++) if(a[i]>ymax) ymax = a[i]; }); }); });
+    ymax = niceMax((ymax>0 ? ymax : 1)*1.08);
+    var host0 = $('gp-c0'), W = Math.max(host0.clientWidth, 280), H = W<520 ? 200 : 230, m = {l:62, r:12, t:8, b:34}, pw = W-m.l-m.r, ph = H-m.t-m.b, sq = gp.y==='sqrt';
+    var X = function(v){ return m.l+(v-xmin)/(xmax-xmin)*pw; };
+    var Y = function(v){ var f = Math.max(v,0)/ymax; if(sq) f = Math.sqrt(f); if(f>1.02) f = 1.02; return m.t+ph*(1-f); };
+    var yt = sq ? [0,0.01,0.05,0.2,0.5,1].map(function(f){ return f*ymax; }) : [0,0.25,0.5,0.75,1].map(function(f){ return f*ymax; });
+    var path = function(a){ var d = ''; for(var i=0;i<xs.length;i++) d += (i?'L':'M')+X(xs[i]).toFixed(1)+' '+Y(a[i]).toFixed(1); return d; };
+    G.forEach(function(d, gi){
+      // header with the geometry and the polarization chooser
+      $('gp-g'+gi).innerHTML = '<span class="k">'+(gi===0?'Upper':'Lower')+' graph:</span> <b>'+gpPorto(gp.pol[gi])+'</b> '+gpPolSelect(gi);
+      var s = '<svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Raman spectrum for '+gpPorto(gp.pol[gi])+'">';
+      s += '<g class="axis">';
+      yt.forEach(function(v){ var y = Y(v); s += '<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" stroke="var(--line-soft)" stroke-width="1"/><text x="'+(m.l-6)+'" y="'+(y+4)+'" text-anchor="end">'+(v===0?'0':fmt(v))+'</text>'; });
+      for(var t=50; t<=xmax; t+=50) s += '<line x1="'+X(t)+'" x2="'+X(t)+'" y1="'+(m.t+ph)+'" y2="'+(m.t+ph+4)+'" stroke="var(--muted)"/><text x="'+X(t)+'" y="'+(m.t+ph+17)+'" text-anchor="middle">'+t+'</text>';
+      s += '<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(m.t+ph)+'" y2="'+(m.t+ph)+'" stroke="var(--muted)"/></g>';
+      if(gi===1) s += '<text class="axis-title" x="'+(m.l+pw/2)+'" y="'+(H-4)+'" text-anchor="middle">Raman shift (cm⁻¹)</text>';
+      s += '<text class="axis-title" transform="translate(11 '+(m.t+ph/2)+') rotate(-90)" text-anchor="middle">Intensity</text>';
+      if(gp.sticks) ks.forEach(function(k){
+        d.L[k].forEach(function(l){ if(l.I<GP_ALLOW || !l.irr || l.irr==='A2' || l.f<xmin || l.f>xmax) return;
+          s += '<line x1="'+X(l.f).toFixed(1)+'" x2="'+X(l.f).toFixed(1)+'" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="'+gpIrc(l.irr)+'" stroke-width="1.4" opacity="'+(0.2+0.6*Math.min(1, Math.sqrt(l.I/0.1))).toFixed(2)+'"'+(k==='CA' && ks.length>1 ? ' stroke-dasharray="2 3"' : '')+'/>'; });
+      });
+      if(gvSel && gvSel.gi!==2 && ks.indexOf(gvSel.k)>=0 && gvSel.f>=xmin && gvSel.f<=xmax){ var xs0 = X(gvSel.f).toFixed(1);
+        s += '<line x1="'+xs0+'" x2="'+xs0+'" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="var(--focus)" stroke-width="5" opacity="0.22"/><path d="M'+(+xs0-5)+' '+m.t+'L'+(+xs0+5)+' '+m.t+'L'+xs0+' '+(m.t+7)+'Z" fill="var(--focus)"/>'; }
+      // the powder spectrum has its own graph (gpDrawPowder)
+      ks.forEach(function(k){ s += '<path d="'+path(d.S[k])+'" fill="none" stroke="'+GP_KC[k]+'" stroke-width="2" stroke-linejoin="round"/>'; });
+      s += '<line class="gp-xh" x1="0" x2="0" y1="'+m.t+'" y2="'+(m.t+ph)+'" stroke="var(--muted)" stroke-width="1" visibility="hidden"/>';
+      s += '<rect class="gp-hit" x="'+m.l+'" y="'+m.t+'" width="'+pw+'" height="'+ph+'" fill="transparent" style="cursor:crosshair"/></svg>';
+      var box = $('gp-c'+gi); box.innerHTML = s+'<div class="gp-tip" hidden></div>';
+      var svg = box.querySelector('svg'), hit = box.querySelector('.gp-hit'), xh = box.querySelector('.gp-xh'), tip = box.querySelector('.gp-tip');
+      function nearest(px){        // the mode line closest to the pointer, within 8 px (the stronger one on a tie)
+        var best = null, bd = arguments.length>1 ? arguments[1] : 8;
+        ks.forEach(function(k){ d.L[k].forEach(function(l){ if(!gpShown(l, xmin, xmax)) return; var dd = Math.abs(X(l.f)-px);
+          if(dd<bd-0.5 || (best && Math.abs(dd-bd)<=0.5 && l.I>best.l.I)){ bd = Math.min(bd,dd); best = {k:k, l:l}; } }); });
+        return best;
+      }
+      function move(ev){
+        var r = svg.getBoundingClientRect(), px = (ev.clientX-r.left)*(W/r.width), f = xmin+(px-m.l)/pw*(xmax-xmin);
+        var nb = nearest(px); hit.style.cursor = nb ? 'pointer' : 'crosshair';
+        if(f<xmin || f>xmax){ leave(); return; }
+        var xx = nb ? X(nb.l.f) : px;
+        xh.setAttribute('x1', xx); xh.setAttribute('x2', xx); xh.setAttribute('visibility', 'visible');
+        var h = '<div class="f">'+(nb ? nb.l.f : f).toFixed(1)+' cm⁻¹</div>';
+        var ml = [];
+        if(nb) ks.forEach(function(k){ d.L[k].forEach(function(l){ if(!gpShown(l, xmin, xmax) || Math.abs(X(l.f)-xx)>2) return;
+          ml.push('<div><i style="background:'+gpIrc(l.irr)+';border-radius:1px;width:3px;height:10px"></i>'+k+' '+l.f.toFixed(1)+' '+(l.a1?'A₁ (zone-folded)':gpIrrTxt(l)+(l.lt?', '+gpLtTxt(l):''))+'</div>'); }); });
+        if(ml.length) h += ml.join('');
+        if(nb) h += '<div style="margin-top:4px;color:var(--focus)">click: show the '+nb.k+' '+nb.l.f.toFixed(1)+' cm⁻¹ phonon below</div>';
+        tip.innerHTML = h; tip.hidden = false;
+        var tx = xx*(r.width/W)+12; if(tx+260>r.width) tx = xx*(r.width/W)-272; if(tx<0) tx = 4;
+        tip.style.left = tx+'px'; tip.style.top = '8px';
+      }
+      function leave(){ xh.setAttribute('visibility','hidden'); tip.hidden = true; }
+      hit.addEventListener('pointermove', move); hit.addEventListener('pointerleave', leave); hit.addEventListener('pointerdown', move);
+      hit.addEventListener('click', function(ev){ var r = svg.getBoundingClientRect(); var nb = nearest((ev.clientX-r.left)*(W/r.width), 1e9); if(nb) gvPick(nb.k, nb.l.f, gi, true); });
+    });
+    $('gp-g0').querySelector('select').addEventListener('change', function(e){ gp.pol[0] = e.target.value; drawGP(); });
+    $('gp-g1').querySelector('select').addEventListener('change', function(e){ gp.pol[1] = e.target.value; drawGP(); });
+    gpDrawPowder(ks, xs, xmin, xmax, W, m, mat);
+    // legend
+    var sw = function(c,dash,w){ return '<svg width="26" height="8" aria-hidden="true"><line x1="1" x2="25" y1="4" y2="4" stroke="'+c+'" stroke-width="'+(w||2)+'"'+(dash?' stroke-dasharray="'+dash+'"':'')+' stroke-linecap="round"/></svg>'; };
+    var lg = ks.map(function(k){ return '<span>'+sw(GP_KC[k],'')+mat+' '+k+'</span>'; }).join('');
+    if(gp.sticks) lg += '<span style="color:var(--muted)">mode lines:</span>' + ['A1','B1','B2','E'].map(function(ir){ return '<span><svg width="10" height="14" aria-hidden="true"><line x1="5" x2="5" y1="1" y2="13" stroke="'+gpIrc(ir)+'" stroke-width="2"/></svg>'+GP_IRN[ir]+'</span>'; }).join('')
+      + (ks.length>1 ? '<span style="color:var(--muted)">(solid CH, dotted CA)</span>' : '');
+    $('gp-legend').innerHTML = lg;
+    // line list
+    var t = '<tr><th>Graph</th><th></th><th>A₁, cm⁻¹ (int.)</th><th class="ol">Other lines, cm⁻¹, symmetry (intensity)</th></tr>';
+    G.forEach(function(d, gi){
+      ks.forEach(function(k, ki){
+        var ls = d.L[k], a1 = null, mx = 0;
+        ls.forEach(function(l){ if(l.a1) a1 = a1 ? {f:a1.f, I:a1.I+l.I} : {f:l.f, I:l.I}; if(l.I>mx) mx = l.I; });
+        var o = ls.filter(function(l){ return !l.a1 && l.I>=0.03*mx && l.irr!=='A2'; }).map(function(l){ return l.f.toFixed(1)+(l.irr?' <span style="color:'+gpIrc(l.irr)+';font-weight:600">'+GP_IRN[l.irr]+(gpIrrTxt(l).indexOf('%')>=0?'*':'')+'</span>':'')+(l.lt==='LO'?' LO':l.lt==='mixed'?' TO/LO':l.lt==='TO'?' TO':'')+' ('+(l.I>=0.1?l.I.toFixed(2):l.I.toFixed(3))+')'; });
+        t += '<tr><td>'+(ki===0 ? (gi===0?'upper: ':'lower: ')+gpPorto(gp.pol[gi]) : '')+'</td><td><i style="display:inline-block;width:12px;height:3px;margin-right:4px;vertical-align:middle;background:'+GP_KC[k]+'"></i>'+k+'</td>'
+           + '<td>'+(a1 && a1.I>=0.005 ? a1.f.toFixed(1)+' ('+a1.I.toFixed(2)+')' : '–')+'</td><td class="ol">'+(o.length ? o.join(', ') : '–')+'</td></tr>';
+      });
+    });
+    $('gp-tab').innerHTML = t;
+    gvDraw(); gpSketch();
+  }
+  document.querySelectorAll('#gp-mat button').forEach(function(b){ b.addEventListener('click', function(){ var x = b.getAttribute('data-mat'); if(x!==HS_MAT) setMaterial(x); else drawGP(); }); });
+  document.querySelectorAll('#gp-kind button').forEach(function(b){ b.addEventListener('click', function(){ gp.kind = b.getAttribute('data-k'); drawGP(); }); });
+  document.querySelectorAll('#gp-pre button').forEach(function(b){ b.addEventListener('click', function(){ gp.theta = +b.getAttribute('data-t'); gp.phi = +b.getAttribute('data-p'); gp.psi = 0; drawGP(); }); });
+  $('gp-theta').addEventListener('input', function(e){ gp.theta = +e.target.value; drawGP(); });
+  $('gp-phi').addEventListener('input', function(e){ gp.phi = +e.target.value; drawGP(); });
+  $('gp-psi').addEventListener('input', function(e){ gp.psi = +e.target.value; drawGP(); });
+  [['gp-theta-n','theta',90],['gp-phi-n','phi',360],['gp-psi-n','psi',180]].forEach(function(a){
+    $(a[0]).addEventListener('change', function(e){ var v = parseFloat(e.target.value); if(!isFinite(v)) v = gp[a[1]]; gp[a[1]] = Math.min(a[2], Math.max(0, v)); e.target.value = +gp[a[1]].toFixed(2); drawGP(); }); });
+  $('gp-ori').addEventListener('change', function(e){ gp.ori = e.target.value; drawGP(); });
+  $('gp-y').addEventListener('change', function(e){ gp.y = e.target.value; drawGP(); });
+  $('gp-pow').addEventListener('change', function(e){ gp.pow = e.target.checked; drawGP(); });
+  $('gp-sticks').addEventListener('change', function(e){ gp.sticks = e.target.checked; drawGP(); });
+  if(window.ResizeObserver){ var gpLast = 0; new ResizeObserver(function(){ var w = $('gp-c0').clientWidth; if(Math.abs(w-gpLast)>1){ gpLast = w; drawGP(); } }).observe($('gp-c0')); }
+
+  // ---- live sketch next to the direction controls: axes, q, the two polarizations, psi ----
+  var gpSkR = viewMat('obl'), GP_E1 = '#0b8a7a', GP_E2 = '#b07d00';
+  function gpSketch(){
+    var cv = $('gp-sk'); if(!cv || !cv.offsetParent) return;
+    var dpr = window.devicePixelRatio || 1, W = 230, H = 230;
+    if(cv.width!==Math.round(W*dpr)){ cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr); }
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
+    var C = cols || getCols(), R = gpSkR, ox = W/2, oy = H/2+4, r = 88, fnt = cssv('--font-ui') || 'sans-serif';
+    var pj = function(v){ return [R[0]*v[0]+R[1]*v[1]+R[2]*v[2], R[3]*v[0]+R[4]*v[1]+R[5]*v[2], R[6]*v[0]+R[7]*v[1]+R[8]*v[2]]; };
+    var sc = function(v, rr){ var q = pj(v); return [ox+q[0]*rr, oy-q[1]*rr]; };
+    var arrow = function(v, col, lw, lab, dbl, dash, rr){
+      var a = sc(v, rr), b = dbl ? sc(v.map(function(x){ return -x; }), rr) : [ox,oy], dx = a[0]-b[0], dy = a[1]-b[1], L = Math.hypot(dx,dy);
+      ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.setLineDash(dash || []);
+      ctx.beginPath(); ctx.moveTo(b[0],b[1]); ctx.lineTo(a[0],a[1]); ctx.stroke(); ctx.setLineDash([]);
+      var head = function(x0,y0,x1,y1){ var l = Math.hypot(x1-x0,y1-y0); if(l<4) return; var ux = (x1-x0)/l, uy = (y1-y0)/l, hs = 5+lw*1.4;
+        ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1-ux*hs-uy*hs*0.5, y1-uy*hs+ux*hs*0.5); ctx.lineTo(x1-ux*hs+uy*hs*0.5, y1-uy*hs-ux*hs*0.5); ctx.closePath(); ctx.fill(); };
+      if(L<6){ ctx.beginPath(); ctx.arc(ox,oy,lw+3,0,6.2832); if(pj(v)[2]>0) ctx.fill(); else ctx.stroke(); }
+      head(ox,oy,a[0],a[1]); if(dbl) head(ox,oy,b[0],b[1]);
+      if(lab){ var lx = a[0]+(L>6 ? (a[0]-ox)/Math.max(1,Math.hypot(a[0]-ox,a[1]-oy))*12 : 12), ly = a[1]+(L>6 ? (a[1]-oy)/Math.max(1,Math.hypot(a[0]-ox,a[1]-oy))*12 : -12);
+        ctx.font = (lw>2 ? '600 ' : '')+'12px '+fnt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lab, lx, ly); }
+    };
+    var v = gpVecs(), ps0 = gp.psi; gp.psi = 0; var v0 = gpVecs(); gp.psi = ps0;
+    var R0 = r*0.62, pt = function(t, rr){ return sc([0,1,2].map(function(i){ return Math.cos(t)*v0.ea[i]+Math.sin(t)*v0.eb[i]; }), rr); };
+    // plane perpendicular to q
+    ctx.strokeStyle = GP_E1; ctx.globalAlpha = 0.35; ctx.lineWidth = 1; ctx.setLineDash([2,3]); ctx.beginPath();
+    for(var j=0;j<=72;j++){ var c0 = pt(j/72*6.2832, R0); if(j) ctx.lineTo(c0[0],c0[1]); else ctx.moveTo(c0[0],c0[1]); } ctx.stroke(); ctx.globalAlpha = 1; ctx.setLineDash([]);
+    if(Math.abs(gp.psi)>0.01){
+      ctx.strokeStyle = C.muted; ctx.globalAlpha = 0.8; ctx.setLineDash([3,3]); ctx.beginPath(); var r1 = pt(0,R0), r2 = pt(Math.PI,R0); ctx.moveTo(r2[0],r2[1]); ctx.lineTo(r1[0],r1[1]); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+      var ang = gp.psi*Math.PI/180, n = Math.max(2, Math.ceil(ang/0.05)); ctx.strokeStyle = GP_E1; ctx.lineWidth = 1.4; ctx.beginPath();
+      for(var j2=0;j2<=n;j2++){ var c1 = pt(ang*j2/n, R0*0.42); if(j2) ctx.lineTo(c1[0],c1[1]); else ctx.moveTo(c1[0],c1[1]); } ctx.stroke();
+      var lm = pt(ang/2, R0*0.42+11); ctx.fillStyle = GP_E1; ctx.font = '12px '+fnt; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('ψ', lm[0], lm[1]);
+    }
+    var items = [];
+    [[[1,0,0],'x'],[[0,1,0],'y'],[[0,0,1],'z = c']].forEach(function(a){ items.push({v:a[0], f:function(){ arrow(a[0], C.muted, 1.2, a[1], false, null, r); }}); });
+    items.push({v:v.ea, f:function(){ arrow(v.ea, GP_E1, 2.4, 'e₁', true, null, R0); }});
+    items.push({v:v.eb, f:function(){ arrow(v.eb, GP_E2, 2.4, 'e₂', true, [5,3], R0); }});
+    items.push({v:v.k, f:function(){ arrow(v.k, '#d9480f', 3, 'q', false, null, r*0.85); }});
+    items.sort(function(a,b){ return pj(a.v)[2]-pj(b.v)[2]; }).forEach(function(it){ it.f(); });
+    // which polarizations each graph uses
+    var nm = {a:'<b style="color:'+GP_E1+'">e₁</b>', b:'<b style="color:'+GP_E2+'">e₂</b>'};
+    var row = function(gi){ var p2 = gp.pol[gi]; return (gi ? 'Lower' : 'Upper')+' graph: '+(p2==='x' ? 'in '+nm.a+', out '+nm.b+' (crossed)' : nm[p2]+' in and out (parallel)'); };
+    var flat = Math.abs(gp.theta)<0.01, a1 = +((((gp.phi+gp.psi+90)%180)+180)%180).toFixed(1);
+    $('gp-skl').innerHTML = '<b style="color:#d9480f">q</b> along the light, into the sample. '+(flat ? nm.a+' and '+nm.b+' lie in the (001) face; '+nm.a+' at '+a1+'° from [100], '+nm.b+' at 90° to it.<br>' : nm.a+' is perpendicular to c'+(gp.psi ? ', rotated by ψ' : '')+'; '+nm.b+' is at 90° to it, towards c.<br>')+row(0)+'<br>'+row(1)+'<br><span style="color:var(--muted)">Drag to rotate, double-click to reset.</span>';
+  }
+  (function(){
+    var cv = $('gp-sk'); if(!cv) return; var drag = null;
+    cv.addEventListener('pointerdown', function(e){ drag = {x:e.clientX, y:e.clientY}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', function(e){ if(!drag) return; gpSkR = mmul(mmul(Rxm((e.clientY-drag.y)*0.01), Rym((e.clientX-drag.x)*0.01)), gpSkR); drag = {x:e.clientX, y:e.clientY}; gpSketch(); });
+    var up = function(){ drag = null; cv.style.cursor = 'grab'; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('dblclick', function(){ gpSkR = viewMat('obl'); gpSketch(); });
+  })();
+  // ---- phonon of the clicked line (oriented-sample tab) ----
+  var gvSel = null, gvView = 'k', gvRedraw = false, gvQd = null, gvEd = null, gvRq = 0;
+  function gpShown(l, xmin, xmax){ return l.I>=GP_ALLOW && l.irr && l.irr!=='A2' && l.f>=xmin && l.f<=xmax; }
+  function gvPick(k, f, gi, scroll, q){   // gi: 0, 1 the oriented-sample graphs, 2 the powder graph (q: the direction of q chosen there)
+    gvSel = {k:k, f:f, gi:gi, q:q || null}; drawGP();
+    if(scroll){ var r = $('gv-panel').getBoundingClientRect(); if(r.top > window.innerHeight-120) $('gv-panel').scrollIntoView({behavior:'smooth', block:'start'}); }
+  }
+  function gvCross(a,b){ return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]]; }
+  function gvNorm(a){ var n = Math.hypot(a[0],a[1],a[2]); return [a[0]/n, a[1]/n, a[2]/n]; }
+  function gvAxisRot(a, t){        // rotation by t about the unit axis a (row-major)
+    var c = Math.cos(t), s = Math.sin(t), C = 1-c, x = a[0], y = a[1], z = a[2];
+    return [c+x*x*C, x*y*C-z*s, x*z*C+y*s, y*x*C+z*s, c+y*y*C, y*z*C-x*s, z*x*C-y*s, z*y*C+x*s, c+z*z*C];
+  }
+  function gvViewMat(n){
+    if(n!=='k' && n!=='kp') return viewMat(n);
+    // q and e in the frame of the drawn structure (for CA in-plane variants this differs from the lab frame)
+    var k = gvNorm(gvQd || gpVecs().k), M;
+    if(n==='k'){   // look along the light: the screen normal (toward the viewer) is -k, "up" is the part of c perpendicular to k
+      var z = [-k[0],-k[1],-k[2]], up = [0,0,1], d = up[2]*k[2]+up[0]*k[0]+up[1]*k[1];
+      up = [up[0]-d*k[0], up[1]-d*k[1], up[2]-d*k[2]];
+      up = Math.hypot(up[0],up[1],up[2])<1e-3 ? [0,1,0] : gvNorm(up);
+      var x = gvCross(up, z); M = [x[0],x[1],x[2], up[0],up[1],up[2], z[0],z[1],z[2]];
+    } else {       // q vertical in the screen plane, the polarization of the clicked graph horizontal
+      var e = gvEd || gpVecs().ea, de = e[0]*k[0]+e[1]*k[1]+e[2]*k[2], x2 = gvNorm([e[0]-de*k[0], e[1]-de*k[1], e[2]-de*k[2]]), z2 = gvCross(x2, k);
+      M = [x2[0],x2[1],x2[2], k[0],k[1],k[2], z2[0],z2[1],z2[2]];
+    }
+    return gvRq ? mmul(M, gvAxisRot(k, gvRq*Math.PI/2)) : M;
+  }
+  function gvDraw(){
+    var host = $('gv'); if(!host) return;
+    var ks = gp.kind==='BOTH' ? ['CH','CA'] : [gp.kind], sul = HS_MAT==='S', xmin = 30, xmax = sul ? 360 : 260;
+    if(!gvSel || ks.indexOf(gvSel.k)<0) gvSel = {k:ks[0], f:null, gi:0};
+    var k = gvSel.k, gi = gvSel.gi, pw2 = gi===2 && !!gvSel.q, pol = pw2 ? 'a' : gp.pol[gi===2 ? 0 : gi];
+    if(gi===2 && !pw2){ gi = gvSel.gi = 0; }
+    var geo = pw2 ? (function(q){ var t = Math.abs(q[2])<0.9 ? [0,0,1] : [1,0,0], a = gvNorm(gvCross(q, t)); return {q:q, ei:a, es:a}; })(gvSel.q) : gpGeo(pol), L = gpLinesOne(k, geo);
+    var shown = L.filter(function(l){ return pw2 ? (l.irr && l.irr!=='A2' && l.f>=xmin && l.f<=xmax) : gpShown(l, xmin, xmax); });
+    var l = null;
+    if(gvSel.f===null){ shown.forEach(function(x){ if(!l || x.I>l.I) l = x; }); }
+    else {   // the same line after a change of geometry: nearest frequency, preferring the same symmetry
+      var near = function(arr){ var b = null; arr.forEach(function(x){ if(!b || Math.abs(x.f-gvSel.f)<Math.abs(b.f-gvSel.f)) b = x; }); return b; };
+      l = near(shown.filter(function(x){ return x.irr===gvSel.irr && Math.abs(x.f-gvSel.f)<15; })) || near(shown) || near(L);
+    }
+    if(!l){ host.innerHTML = '<p class="note">No allowed line in this geometry.</p>'; gscenes = []; return; }
+    var fOld = gvSel.f; gvSel.f = l.f; gvSel.irr = l.irr;
+    if(fOld===null || Math.abs(fOld-l.f)>0.01){ if(!gvRedraw){ gvRedraw = true; try{ drawGP(); } finally{ gvRedraw = false; } return; } }   // move the highlight in the graphs to the line actually shown
+    var lv = l.lv, ori = l.ori, a = GEO_HS[k], g = {L:a.LC, pos:a.posC, box:a.boxC, o:a.o, ty:a.ty}, names = SPN.HS, N = g.ty.length, box = g.box;
+    // atoms in the conventional box, displacements normalized to the atom that moves most
+    var atoms = [], eps = 0.3, umax = 0;
+    for(var i2=0;i2<N;i2++){ var uu = Math.hypot(lv.vec[3*i2],lv.vec[3*i2+1],lv.vec[3*i2+2]); if(uu>umax) umax = uu; }
+    for(var i=0;i<N;i++) for(var aa=-2;aa<=2;aa++) for(var b=-2;b<=2;b++) for(var c=-2;c<=2;c++){
+      var p = [0,1,2].map(function(j){ return g.pos[i][j]-g.o[j] + aa*g.L[0][j]+b*g.L[1][j]+c*g.L[2][j]; });
+      if([0,1,2].every(function(j){ return p[j]>=-eps && p[j]<=box[j]+eps; })){
+        var u = [lv.vec[3*i]/umax, lv.vec[3*i+1]/umax, lv.vec[3*i+2]/umax], nm = names[g.ty[i]];
+        atoms.push({p:[p[0]-box[0]/2, p[1]-box[1]/2, p[2]-box[2]/2], u:u, nm:nm, mov:Math.hypot(u[0],u[1],u[2])>0.05});
+      }
+    }
+    var bonds = [];
+    atoms.forEach(function(A,ia){ if(A.nm==='Se') return; atoms.forEach(function(B,ib){ if(B.nm!=='Se') return; if(Math.hypot(A.p[0]-B.p[0],A.p[1]-B.p[1],A.p[2]-B.p[2])<2.9) bonds.push([ia,ib]); }); });
+    var corners = []; for(var q=0;q<8;q++) corners.push([(q&1?1:-1)*box[0]/2, (q&2?1:-1)*box[1]/2, (q&4?1:-1)*box[2]/2]);
+    var Rs = 0.5*Math.hypot(box[0],box[1],box[2]) + 0.8;
+    // the sketch, in the cell frame (the same transformation as the eigenvector): lab axes, q, polarization
+    var cf = function(v){ return hsGeoCell(k, {q:v, ei:v, es:v}, ori).q; };
+    var giz = {ax:[{v:cf([1,0,0]), lab:'x'}, {v:cf([0,1,0]), lab:'y'}, {v:cf([0,0,1]), lab:k==='CA' && ori!=='par' ? 'z' : 'z = c'}],
+               c:(k==='CA' && ori!=='par') ? [0,0,1] : null, q:cf(geo.q), e:[]};
+    var gc = hsGeoCell(k, geo, ori);
+    var toD = function(v){ return k==='CA' ? [Q45[0]*v[0]+Q45[1]*v[1]+Q45[2]*v[2], Q45[3]*v[0]+Q45[4]*v[1]+Q45[5]*v[2], Q45[6]*v[0]+Q45[7]*v[1]+Q45[8]*v[2]] : v.slice(); };
+    gvQd = toD(giz.q); gvEd = toD(gc.ei);
+    if(pol==='x'){ giz.e.push({v:gc.ei, lab:'eᵢ'}); giz.e.push({v:gc.es, lab:'eₛ', dash:[4,3]}); }
+    else giz.e.push({v:gc.ei, lab:'e'});
+    if(!pw2 && Math.abs(gp.psi)>0.01){   // reference polarization (psi = 0, e perpendicular to c) and the angle to the shown one
+      var ps0 = gp.psi; gp.psi = 0; var v0 = gpVecs(); gp.psi = ps0;
+      var gc0 = hsGeoCell(k, {q:geo.q, ei:v0.ea, es:v0.eb}, ori);
+      giz.pl = {a:gc0.ei, b:gc0.es, ang:(gp.psi + (pol==='b' ? 90 : 0))*Math.PI/180, lab:pol==='b' ? 'ψ+90°' : 'ψ'};
+    }
+    var spc = {In:cssv('--sp-in'), Cu:cssv('--sp-cu'), Se:cssv(sul ? '--sp-s' : '--sp-se')};
+    var P = {k:'G', f:l.f, atoms:atoms, bonds:bonds, corners:corners, Rs:Rs, caFrame:k==='CA', giz:giz, sp:spc};
+    // header
+    var mat = sul ? 'CuInS₂' : 'CuInSe₂', an = sul ? 'S' : 'Se';
+    var zo = zbOrigin(g, lv), lf = gpLong(k, lv, gc.q);
+    var Ib = pw2 ? null : gpLinesOne(k, gpGeo(gp.pol[1-gi])).filter(function(x){ return Math.abs(x.f-l.f)<0.05; })[0];
+    var qtx = pw2 ? '('+geo.q.map(function(x){ return (Math.abs(x)<5e-4 ? 0 : x).toFixed(2); }).join(', ')+')' : '';
+    var ttl = mat+' '+k+' · '+l.f.toFixed(1)+' cm⁻¹';
+    var head = '<div class="vh"><b style="color:'+GP_KC[k]+'">'+ttl+'</b>'
+      + '<span class="k">'+(l.a1 ? 'A₁, zone-folded' : gpIrrTxt(l))+(l.lt ? ' · '+gpLtTxt(l) : '')+'</span>'
+      + (pw2 ? '<span class="k">clicked in the powder graph; shown for the phonon wave vector q along '+qtx+' (cubic axes, θ = '+(Math.acos(Math.min(1,Math.abs(geo.q[2])))*180/Math.PI).toFixed(0)+'° from c), one of the directions of the powder average</span></div>'
+        : '<span class="k">clicked in the '+(gi===0?'upper':'lower')+' graph, '+gpPorto(pol)+': intensity '+fmt(l.I)+'; '+(gi===0?'lower':'upper')+' graph, '+gpPorto(gp.pol[1-gi])+': '+(Ib && Ib.I>=1e-5 ? fmt(Ib.I) : '0 (forbidden)')+'</span></div>')
+      + '<div class="chips"><span class="k">moves:</span>'+[2,0,1].map(function(s2){ return '<span class="chip" style="--c:'+SPC[names[s2]]+'">'+(names[s2]==='Se'?an:names[s2])+' '+pc(gvMoves(g, lv, s2))+'</span>'; }).join('')+'</div>';
+    if(zo) head += '<div class="chips"><span class="k">from ZB:</span>'+zo.filter(function(o){ return o.w>=0.005; }).map(function(o){ return '<span class="chip" style="--c:var(--muted)"><span>'+zbName(o.n)+' '+pc(o.w)+'</span></span>'; }).join('')+'</div>';
+    head += '<div class="gv-step" role="group" aria-label="Other lines of this graph"><span class="k">'+(pw2 ? 'modes for this q:' : 'lines in this graph:')+'</span>'
+      + shown.map(function(x){ return '<button type="button" data-f="'+x.f.toFixed(3)+'" aria-pressed="'+(x===l)+'" title="'+x.f.toFixed(1)+' cm⁻¹, '+(x.a1?'A₁':gpIrrTxt(x).replace(/<[^>]+>/g,''))+(x.lt?', '+gpLtTxt(x):'')+'">'+x.f.toFixed(1)+'</button>'; }).join('')+'</div>';
+    var legend = '<div class="chips" style="margin-top:6px"><span class="k">sketch:</span>'
+      + '<span class="chip" style="--c:#d9480f"><b style="color:#d9480f">q</b>&nbsp;phonon wave vector, along the incident light</span>'
+      + '<span class="chip" style="--c:#0b8a7a"><b style="color:#0b8a7a">e</b>&nbsp;'+(pw2 ? 'one polarization perpendicular to q (the powder sums over all of them)' : pol==='x'?'incident (solid) and detected (dashed) polarization':'polarization (incident = detected)')+'</span></div>';
+    host.innerHTML = '<div class="vcol">'+head+'<canvas class="vcv" id="cvG" role="img" aria-label="Rotatable ball-and-stick model of the '+k+' cell with the displacement pattern of the line at '+l.f.toFixed(1)+' reciprocal centimeters, with the axes, the phonon wave vector and the polarization. Drag to rotate."></canvas>'+legend+'</div>';
+    host.querySelectorAll('.gv-step button').forEach(function(bt){ bt.addEventListener('click', function(){ gvSel.f = +bt.getAttribute('data-f'); gvSel.irr = null;
+      var x = shown.filter(function(y){ return Math.abs(y.f-gvSel.f)<1e-3; })[0]; if(x) gvSel.irr = x.irr; drawGP(); }); });
+    var cv = $('cvG'), dpr = window.devicePixelRatio || 1, W = Math.max(260, Math.min(560, cv.clientWidth || 520)), H = 420;
+    cv.style.height = H+'px'; cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+    var ctx = cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+    P.ctx = ctx; P.W = W; P.H = H; P.S = Math.min(W,H)/2/Rs*0.95; P.font = cssv('--font-ui') || 'sans-serif';
+    var drag = null;
+    cv.addEventListener('pointerdown', function(e){ drag = {x:e.clientX, y:e.clientY}; try{ cv.setPointerCapture(e.pointerId); }catch(_){} cv.style.cursor = 'grabbing'; });
+    cv.addEventListener('pointermove', function(e){ if(!drag) return; rotateBy('G', (e.clientX-drag.x)*0.01, (e.clientY-drag.y)*0.01); drag = {x:e.clientX, y:e.clientY}; kick(); });
+    var up = function(){ drag = null; cv.style.cursor = 'grab'; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.style.cursor = 'grab';
+    gscenes = [P];
+    if(gvView==='k' || gvView==='kp') rot.G = gvViewMat(gvView);
+    $('gv-title').textContent = 'Phonon of the clicked line: '+ttl;
+    $('gv-cap').textContent = 'HSE06 end point ('+mat+'), atoms in the conventional '+(k==='CA' ? 'CA cell (a = a₀/√2, turned by 45° about c so that its axes lie along the cubic axes)' : 'CH cell (a₀ × a₀ × 2a₀)')+'. Balls oscillate along the normal mode about their equilibrium sites (dashed circles); arrows give the velocity; amplitude exaggerated, set with the Amplitude slider (in Å for the atom that moves most). '
+      + 'The sketch uses the same rotation as the structure: x, y, z are the axes of the geometry labels (cubic axes of the zinc-blende parent, z the tetragonal c axis), q = kᵢ − kₛ the phonon wave vector, which in backscattering points along the incident light, and e the polarization of the graph that was clicked. '
+      + (giz.pl ? 'With the polarization rotated by ψ, the faint dashed circle is the plane perpendicular to q, the dotted gray line the polarization at ψ = 0 (perpendicular to c), and the arc the angle '+giz.pl.lab+' from it to e; the view along the light shows this angle without distortion. ' : '')
+      + (k==='CA' && ori!=='par' ? 'CA domains with the c axis in the film plane: the graphs average two variants turned by 90° about the film normal; shown is the variant ('+(ori==='ipy'?'c along y':'c along x')+') that gives the stronger line, drawn in its own axes, with its c axis as the dotted line marked c. ' : '')
+      + 'For a polar mode the long-range field adds a restoring force only for atomic motion that builds up a dipole along q: longitudinal (LO) modes move the charged sublattices along q, transverse (TO) modes perpendicular to it. "From ZB": the share of the displacement pattern on each zinc-blende wave vector that folds onto Γ.';
+    kick();
+  }
+  function gvMoves(g, lv, s2){     // kinetic-energy share of species s2 (mass-weighted displacements)
+    return lv.p ? lv.p[s2] : 0;
+  }
+  document.querySelectorAll('#gv-panel [data-gv]').forEach(function(b){ b.addEventListener('click', function(){ gvView = b.getAttribute('data-gv'); gvRq = 0; rot.G = gvViewMat(gvView);
+    document.querySelectorAll('#gv-panel [data-gv]').forEach(function(b2){ b2.setAttribute('aria-pressed', b2===b ? 'true' : 'false'); }); kick(); }); });
+  $('gv-rq').addEventListener('click', function(){
+    if(gvView==='k' || gvView==='kp'){ gvRq = (gvRq+1)%4; rot.G = gvViewMat(gvView); }
+    else if(gvQd) rot.G = mmul(rot.G, gvAxisRot(gvNorm(gvQd), Math.PI/2));
+    kick(); });
+  function gvPlayUI(){ $('gv-play').textContent = state.play ? '❚❚ Pause' : '▶ Animate'; $('gv-play').setAttribute('aria-pressed', state.play ? 'true':'false'); }
+  $('gv-play').addEventListener('click', function(){ state.play = !state.play; gvPlayUI(); if(typeof playUI==='function') playUI(); kick(); });
+  // amplitude and arrows: the controls of the two tabs act on the same settings and are kept in step
+  [['gv-amp','rng-amp','amp'],['gv-arrow','rng-arrow','arrowScale']].forEach(function(c){
+    [c[0],c[1]].forEach(function(id, n){ $(id).addEventListener('input', function(e){ state[c[2]] = +e.target.value; $(n ? c[0] : c[1]).value = e.target.value; if(!state.play) paintAll(); }); }); });
+  [['gv-speed','rng-speed']].forEach(function(c){
+    [c[0],c[1]].forEach(function(id, n){ $(id).addEventListener('input', function(e){ state.speed = +e.target.value; $(n ? c[0] : c[1]).value = e.target.value; }); }); });
+  [['gv-spin','c-spin']].forEach(function(c){
+    [c[0],c[1]].forEach(function(id, n){ $(id).addEventListener('change', function(e){ state.spin = e.target.checked; $(n ? c[0] : c[1]).checked = e.target.checked; kick(); }); }); });
+  [['gv-arrows','c-arrows']].forEach(function(c){
+    [c[0],c[1]].forEach(function(id, n){ $(id).addEventListener('change', function(e){ state.arrows = e.target.checked; $(n ? c[0] : c[1]).checked = e.target.checked; if(!state.play) paintAll(); }); }); });
+  $('gv-amp').value = state.amp; $('gv-arrow').value = state.arrowScale; $('gv-arrows').checked = state.arrows; $('gv-speed').value = state.speed; $('gv-spin').checked = !!state.spin;
+  // ---- the two top-level tabs ----
+  var PAGE_H1 = {zf:$('page-h1').textContent, rs:'Raman Spectra of Oriented Samples'};
+  function showTab(id){
+    $('page-h1').textContent = PAGE_H1[id]; document.title = PAGE_H1[id];
+    var ld = document.querySelector('.lede:not(#lede-rs)'); if(ld) ld.hidden = id!=='zf'; $('lede-rs').hidden = id!=='rs';
+    ['zf','rs'].forEach(function(t){ var on = t===id; $('tab-'+t).hidden = !on; $('tb-'+t).setAttribute('aria-selected', on ? 'true' : 'false'); $('tb-'+t).tabIndex = on ? 0 : -1; });
+    try{ history.replaceState(null, '', id==='rs' ? '#raman' : location.pathname+location.search); }catch(_){}
+    update(); if(id==='rs') gvPlayUI();
+  }
+  $('tb-zf').addEventListener('click', function(){ showTab('zf'); });
+  $('tb-rs').addEventListener('click', function(){ showTab('rs'); });
+  if(location.hash==='#raman') setTimeout(function(){ showTab('rs'); }, 0);
+  $('tb-zf').parentNode.addEventListener('keydown', function(e){ if(e.key==='ArrowRight' || e.key==='ArrowLeft'){ var to = $('tb-zf').getAttribute('aria-selected')==='true' ? 'rs' : 'zf'; showTab(to); $('tb-'+to).focus(); e.preventDefault(); } });
+  function update(){ if(state.link) state.geom = state.dmat; syncUI(); renderCorners(); draw(); scheduleDisp(); drawGP(); }
 
   $('s-tens').addEventListener('input', function(e){ state.tens = +e.target.value; update(); });
   $('s-mass').addEventListener('input', function(e){ state.mass = +e.target.value; update(); });
@@ -1597,6 +2430,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
   $('n-dend').addEventListener('input', function(e){ var v = +e.target.value; if(isFinite(v) && v>=0 && v<=0.6){ state.dEnd = v; update(); } });
   $('n-gam').addEventListener('input', function(e){ var v = +e.target.value; if(isFinite(v) && v>=1 && v<=12){ state.gamma = v; update(); } });
   $('sel-y').addEventListener('change', function(e){ state.yscale = e.target.value; update(); });
+  $('sel-geo').addEventListener('change', function(e){ state.geo = e.target.value; state.sel = {CH:null,CA:null}; update(); });
   $('c-auto').addEventListener('change', function(e){ state.yauto = e.target.checked; update(); });
   $('c-end').addEventListener('change', function(e){ state.showEnd = e.target.checked; update(); });
   $('sel-shade').addEventListener('change', function(e){ state.shade = e.target.value; update(); });
@@ -1638,7 +2472,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     document.querySelectorAll('#src button').forEach(function(o){ o.setAttribute('aria-checked', o.getAttribute('data-src')===src ? 'true':'false'); });
     if(src==='AI' && state.kind!=='CH'){ state.kind = 'CH'; setKindButtons(); }
     state.yscale = src==='KV' ? 'lin' : 'sqrt'; $('sel-y').value = state.yscale;
-    state.sel = {CH:null,CA:null}; update(); locNode(document.body);
+    state.sel = {CH:null,CA:null}; $('geo-row').hidden = src!=='HS'; update(); locNode(document.body);
   }
   document.querySelectorAll('#mat button').forEach(function(b){ b.addEventListener('click', function(){ setMaterial(b.getAttribute('data-mat')); }); });
   document.querySelectorAll('#src button').forEach(function(b){ b.addEventListener('click', function(){ setSource(b.getAttribute('data-src')); }); });

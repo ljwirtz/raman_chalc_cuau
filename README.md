@@ -3,23 +3,25 @@
 Interactive Supplemental Material to the article *Zone-folding origin of the CuAu/chalcopyrite Raman splitting in
 zinc-blende- and wurtzite-derived ternary semiconductors*.
 
-## Web applications
+## Web application
 
-Both pages run directly in the browser:
+All interactive material is in one page that runs directly in the browser:
 
-- **[Open the Zone-Folding Raman Explorer](https://ljwirtz.github.io/raman_chalc_cuau/zone_folding_explorer.html)**
-- **[Open the supercell viewer](https://ljwirtz.github.io/raman_chalc_cuau/supercell_viewer.html)**
+- **[Open the interactive viewer](https://ljwirtz.github.io/raman_chalc_cuau/ch_ca_interactive_viewer.html)**
 
-They are self-contained HTML files, so they can also be downloaded and opened locally in any web browser (no installation, no server). Clicking an `.html` file in the file list above shows its source code, not the page.
+`ch_ca_interactive_viewer.html` is a self-contained HTML file (about 1.8 MB), so it can also be downloaded and opened locally in any web browser (no installation, no server). Clicking an `.html` file in the file list above shows its source code, not the page. Three tabs at the top, Sec. 1–3, switch between the views; each can also be opened directly with `#zonefolding` or `#raman` after the address.
 
-| File | Content |
+| Section (tab) | Content |
 |---|---|
-| `zone_folding_explorer.html` | Zone-Folding Raman Explorer: sliders move the Raman tensors, masses and force constants from the parent (ZnSe, ZnS) to the ternary compound (CuInSe₂, CuInS₂) in the CuAu (CA) and chalcopyrite (CH) cells, following the Raman spectrum along the way. HSE06 phonons and Raman tensors (FHI-aims + phonopy). |
-| `supercell_viewer.html` | The CA and CH supercells, their Brillouin zones and k-paths, and the HSE06 phonon dispersions. Clicking any point of a dispersion animates that phonon mode and links to the same mode in the phonon website. |
+| Sec. 1: Supercells and Phonons | The CA and CH supercells, their Brillouin zones and k-paths, and the HSE06 phonon dispersions. Clicking any point of a dispersion animates that phonon mode and links to the same mode in the phonon website. The animations use every second q point of the dispersions in `phonons/` (high-symmetry points always included); the link opens the full-resolution file at the same q point. |
+| Sec. 2: Zone Folding | Zone-Folding Raman Explorer: sliders move the Raman tensors, masses and force constants from the parent (ZnSe, ZnS) to the ternary compound (CuInSe₂, CuInS₂) in the CuAu (CA) and chalcopyrite (CH) cells, following the Raman spectrum along the way. HSE06 phonons and Raman tensors (FHI-aims + phonopy). |
+| Sec. 3: Raman Spectra of Oriented Samples | Polarized Raman spectra of single crystals or epitaxial films for any direction of the light, compared with the powder spectrum; clicking a line animates that phonon for the wave vector of the chosen geometry. |
+
+The tabs are also available as separate pages: `supercell_viewer.html` (Sec. 1, on the full q grid, 2.9 MB) and `zone_folding_explorer.html` (Secs. 2 and 3).
 
 ## Phonon dispersions with eigenvectors
 
-The files in `phonons/` contain the HSE06 phonon dispersions shown in the supercell viewer, with frequencies and
+The files in `phonons/` contain the HSE06 phonon dispersions shown in Sec. 1 of the interactive viewer, with frequencies and
 eigenvectors (displacement patterns) at every q point, in the JSON format of the
 [phonon website](https://henriquemiranda.github.io/phononwebsite/phonon.html) by H. Miranda.
 The links below open each file there; click on any branch to animate the mode.
@@ -41,7 +43,7 @@ Details: force constants from FHI-aims + phonopy (HSE06), interpolated with `mat
 splitting uses the HSE06 Born effective charges and the experimental high-frequency dielectric constant. Each Γ point
 of a path is computed slightly off Γ (1e-4 · 2π/a) along its own segment, so that each side of Γ carries the LO–TO
 limit of its own direction. The field `marked_modes` lists the modes marked with circles in the dispersions of the
-supercell viewer: the anion-only modes at X and W of the parents, which fold onto the A₁ Raman modes of the CA and CH
+interactive viewer: the anion-only modes at X and W of the parents, which fold onto the A₁ Raman modes of the CA and CH
 cells, and the A₁ Raman modes themselves.
 
 ## Licence
