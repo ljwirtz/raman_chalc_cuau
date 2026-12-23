@@ -27,7 +27,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:
 h1{font-size:1.5rem;line-height:1.2;font-weight:600;margin:0;text-wrap:balance}
 .lede{margin:6px 0 0;color:var(--ink-2);max-width:68ch}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
-.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
+.grid{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:stretch}
 @media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
 .controls{display:flex;flex-direction:column;gap:16px}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
@@ -51,6 +51,16 @@ input[type=range]:disabled{opacity:.45}
 .inl{display:flex;gap:8px;align-items:center;font-size:.85rem;color:var(--ink-2);flex-wrap:wrap}
 .inl input[type=number]{width:5.2rem;font:inherit;font-family:var(--font-num);padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
 .inl select{font:inherit;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.inl select{max-width:100%;min-width:0;text-overflow:ellipsis}
+.opts{margin-top:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 32px;align-items:start}
+@media (max-width:820px){.opts{grid-template-columns:minmax(0,1fr)}}
+.ocol{display:flex;flex-direction:column;gap:12px;min-width:0}
+.opts .hint{font-size:.78rem;color:var(--muted);margin:0}
+.vcol.one{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:0 28px;align-items:start}
+.vcol.one .vhd{grid-column:2;grid-row:1}
+.vcol.one .vcv{grid-column:1;grid-row:1/3}
+.vcol.one .ctab{grid-column:2;grid-row:2}
+@media (max-width:820px){.vcol.one{display:block}}
 .presets{display:flex;flex-wrap:wrap;gap:6px}
 .presets button{font:inherit;font-size:.82rem;padding:5px 10px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
 .presets button:hover{border-color:var(--series-1)}
@@ -225,6 +235,25 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
       <div class="inl" id="dend-row">
         <label for="n-dend">δ at slider 1</label><input type="number" id="n-dend" min="0" max="0.6" step="0.05" value="0.30">
         </div>
+    </section>
+
+    <section class="panel" aria-label="Raman spectrum">
+      <div class="legend" id="legend"></div>
+      <div id="chart"></div>
+      <div class="stats">
+        <div class="stat"><div class="v" id="st-fold">–</div><div class="k">folded-mode weight, in units of the orientation-averaged ZnSe total</div></div>
+        <div class="stat"><div class="v" id="st-share">–</div><div class="k">of the Raman weight sits in folded modes</div><div class="bar" id="bar"></div></div>
+        <div class="stat"><div class="v" id="st-top">–</div><div class="k">strongest line <span id="st-lab"></span></div></div>
+      </div>
+      <div id="spbars"></div>
+    </section>
+  </div>
+
+  <section class="panel" id="opts-panel" aria-label="Scattering geometry and display options">
+    <details open>
+      <summary>Scattering geometry and display options</summary>
+      <div class="opts">
+    <div class="ocol">
       <div class="sl" id="geo-row">
         <div class="inl"><label for="sel-geo">Scattering geometry</label>
           <select id="sel-geo">
@@ -247,35 +276,28 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
               <option value="fcr">crossed</option>
             </optgroup>
           </select></div>
-        <p class="hint" id="geo-hint">Backscattering on a single crystal: x, y, z are the cubic axes of the parent, z is the tetragonal c axis of CH and CA. The phonon wave vector is along the incident light, so the polar B₂ and E modes appear at their TO, LO or mixed frequencies (HSE06 Born charges; ε∞ = 1.3 × HSE06 for CuInX₂, experimental for ZnX). Intensities stay in units of the orientation-averaged parent total.</p>
+        <p class="hint" id="geo-hint">The single-crystal geometries are in backscattering: x, y, z are the cubic axes of the parent, z is the tetragonal c axis of CH and CA. The phonon wave vector is along the incident light, so the polar B₂ and E modes appear at their TO, LO or mixed frequencies (HSE06 Born charges; ε∞ = 1.3 × HSE06 for CuInX₂, experimental for ZnX). Intensities stay in units of the orientation-averaged parent total.</p>
       </div>
       <div class="inl"><label for="n-gam">Line width</label><input type="number" id="n-gam" min="1" max="12" step="0.5" value="4"><span>cm⁻¹ (FWHM)</span></div>
+    </div>
+    <div class="ocol">
       <div class="inl"><label for="sel-shade">Shade the spectrum by</label>
         <select id="sel-shade"><option value="fold">zone folding (folded part)</option><option value="species">atoms that move (Cu, In, Se)</option><option value="tensor">atoms whose dχ/du makes the line</option></select></div>
       <div class="inl" id="shk-row"><label for="sel-shk">Shaded structure</label><select id="sel-shk"><option value="CH">CH</option><option value="CA">CA</option></select></div>
       <div class="inl"><label class="chk" for="c-end" style="align-items:center"><input type="checkbox" id="c-end" checked style="margin:0"> show the all-sliders-at-1 curves</label></div>
       <div class="tools"><button type="button" class="btn" id="btn-agr" hidden>Export this plot (xmgrace)</button><span class="k" id="agr-status" role="status"></span></div>
       <div class="inl" id="scl-row"><label for="sel-scl">Scale a curve</label><select id="sel-scl"></select><span class="k">×</span><input type="number" id="n-scl" min="0" step="any" value="1" style="width:6.5em"><button type="button" class="btn" id="btn-scl">Reset</button></div>
-      <p class="hint" style="margin:-4px 0 0">Multiplies the drawn curve (and its shading) only, for display. Tables, bars and numbers are not rescaled.</p>
+      <p class="hint" style="margin:-6px 0 0">Multiplies the drawn curve (and its shading) only, for display. Tables, bars and numbers are not rescaled.</p>
       <div class="inl" id="asr-row"><label class="chk" for="c-asr" style="align-items:center"><input type="checkbox" id="c-asr" style="margin:0"> impose the acoustic sum rule on the atomic Raman tensors</label></div>
       <div class="inl">
         <label for="sel-y">Intensity axis</label>
         <select id="sel-y"><option value="lin">linear</option><option value="sqrt">square root</option><option value="log">logarithmic</option></select>
         <label class="chk" for="c-auto" style="align-items:center"><input type="checkbox" id="c-auto" style="margin:0"> auto range</label>
       </div>
-    </section>
-
-    <section class="panel" aria-label="Raman spectrum">
-      <div class="legend" id="legend"></div>
-      <div id="chart"></div>
-      <div class="stats">
-        <div class="stat"><div class="v" id="st-fold">–</div><div class="k">folded-mode weight, in units of the orientation-averaged ZnSe total</div></div>
-        <div class="stat"><div class="v" id="st-share">–</div><div class="k">of the Raman weight sits in folded modes</div><div class="bar" id="bar"></div></div>
-        <div class="stat"><div class="v" id="st-top">–</div><div class="k">strongest line <span id="st-lab"></span></div></div>
+    </div>
       </div>
-      <div id="spbars"></div>
-    </section>
-  </div>
+    </details>
+  </section>
 
   <section class="panel" id="disp-panel" aria-label="Phonon dispersion" hidden>
     <div class="tools" style="justify-content:space-between">
@@ -297,7 +319,7 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
 
   <section class="panel" id="vib-panel">
     <div class="tools" style="justify-content:space-between">
-      <h2 style="margin:0;font-size:1rem">Where the picked line comes from</h2>
+      <h2 style="margin:0;font-size:1rem">Phonon mode of the selected line</h2>
       <div class="tools"><span class="k">View</span><button type="button" class="btn" data-vv="obl">oblique</button><button type="button" class="btn" data-vv="001">along [001]</button><button type="button" class="btn" data-vv="100">along [100]</button><button type="button" class="btn" data-vv="110">along [110]</button>
       <button type="button" class="btn" id="btn-play" aria-pressed="true">❚❚ Pause</button>
       <label class="rng k">Amplitude <input type="range" id="rng-amp" min="0.05" max="0.8" step="0.01" value="0.6"></label>
@@ -310,7 +332,7 @@ caption{text-align:left;font-weight:600;padding:6px 0;color:var(--ink-2)}
       <label class="chk k" for="c-cacube" id="lab-cacube" style="align-items:center" hidden><input type="checkbox" id="c-cacube" checked style="margin:0"> CA in the CH cell (a₀ × a₀ × 2a₀)</label>
       <button type="button" class="btn" id="btn-strong">Strongest line</button></div>
     </div>
-    <p class="k" style="margin:4px 0 0">Drag the structure to rotate it. Click the spectrum or any row of the mode table, also those with zero weight, to pick a line. Only atoms that move can contribute, so the strongest line (A₁, Se breathing) is 100 % Se in both rows; pick a weaker line to see the cation share. Ball colors match the shading.</p>
+    <p class="k" style="margin:4px 0 0">This panel shows one phonon mode, marked by the small triangle and the dashed vertical line in the spectrum. <b>Automatic choice:</b> the strongest line at the current slider settings, so the mode shown can change when you move a slider. <b>Your choice:</b> click the spectrum (the nearest visible line is selected, in CH + CA one for each cell), a line number below, or a row of the mode table. The viewer then follows this mode by its displacement pattern while you move the sliders (where modes of the same symmetry mix strongly, it can end up on the neighboring one). The button “Strongest line” returns to the automatic choice. For the powder spectra the polar modes are listed at their TO frequencies; to see LO and mixed modes, choose a single-crystal geometry or use Sec. 3.</p>
     <div class="vib" id="vib"></div>
     <p class="k" id="vib-cap" style="margin-top:8px"></p>
   </section>
@@ -1130,6 +1152,20 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     levels.forEach(function(l){ var d = Math.abs(l.f-f); if(d<bd){ bd = d; best = l; } });
     return best || levels[0];
   }
+  // A line selected by the user is followed by its displacement pattern while the sliders move (largest overlap with the
+  // pattern shown last), not by its frequency: lines shift and cross. A new selection is taken by frequency.
+  var selRef = {CH:null, CA:null};
+  function followSel(k, levels){
+    var f = state.sel[k], r = selRef[k], best = null, bo = -1;
+    if(f===null || f===undefined){ selRef[k] = null; return; }
+    var ops = hasSp() ? cellSym(geomFor(k)) : null, irs = function(l){ return ((ops && lineIrrep(ops, l)) || '').split('+'); }, keep = r && r.f===f && r.vecs;
+    if(keep) levels.forEach(function(l){
+      if(!l.vecs || (r.ir && irs(l).indexOf(r.ir)<0)) return; var o = 0;     // the symmetry of a mode does not change along the path
+      r.vecs.forEach(function(u){ l.vecs.forEach(function(v){ var uv = 0, uu = 0, vv = 0; for(var i=0;i<u.length;i++){ uv += u[i]*v[i]; uu += u[i]*u[i]; vv += v[i]*v[i]; } if(uu>0 && vv>0) o += uv*uv/(uu*vv); }); });
+      if(o>bo){ bo = o; best = l; } });
+    best = best || pick(levels, f); state.sel[k] = best.f; 
+    var ib = irs(best); selRef[k] = {f:best.f, vecs:best.vecs, ir: keep && r.ir ? r.ir : ib.length===1 ? ib[0] : ''};
+  }
   function pickVisible(levels, f){     // for clicks on the spectrum: nearest line that is visible at all
     var tot = totalIntensity(levels), best = null, bd = 1e9;
     levels.forEach(function(l){ if(l.I/tot<1e-4) return; var d = Math.abs(l.f-f); if(d<bd){ bd = d; best = l; } });
@@ -1175,7 +1211,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
     var D = {}, ymaxRef = 0;
     var mx = function(a){ var m=0; for(var i=0;i<a.length;i++) if(a[i]>m) m=a[i]; return m; };
     ks.forEach(function(k){
-      var R = refs(k), cur = ev(state,k);
+      var R = refs(k), cur = ev(state,k); followSel(k, cur);
       var lrf = lrfOn(), curS = lrf ? lrfLines(state,k) : cur, znS = lrf ? lrfLines({mass:0,dmat:0,tens:0},k) : R.zn, enS = lrf ? lrfLines({mass:1,dmat:1,tens:1},k) : R.en;
       var d = {R:R, cur:cur, a1:a1Level(cur, R.a1ref), a1E:a1Level(R.en, R.a1ref), sZ:spectrum(znS,R.I0,xs,function(l){return l.I}), sE:spectrum(enS,R.I0,xs,function(l){return l.I}), sC:spectrum(curS,R.I0,xs,function(l){return l.I})};
       if(k===sk){
@@ -1268,7 +1304,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
       var i = idxOf(ev); if(i<0){ leave(); return; }
       var r = svg.getBoundingClientRect();
       xh.setAttribute('x1', X(xs[i])); xh.setAttribute('x2', X(xs[i])); xh.setAttribute('visibility','visible');
-      var h = '<div class="f">'+xs[i].toFixed(1)+' cm⁻¹ <span style="color:var(--muted);font-weight:400">(click to pick the line)</span></div>';
+      var h = '<div class="f">'+xs[i].toFixed(1)+' cm⁻¹ <span style="color:var(--muted);font-weight:400">(click to select the nearest line)</span></div>';
       ks.forEach(function(k){
         var d = D[k], col = ks.length>1 ? KC[k] : 'var(--series-1)';
         h += '<div><i style="background:'+col+'"></i>'+(ks.length>1?k+' ':'current ')+fmt(d.sC[i])+(sf('cur:'+k)!==1?' (×'+fx(sf('cur:'+k))+')':'')+'</div>';
@@ -1303,7 +1339,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
              '<span style="color:var(--muted)">('+(mode==='species'?'atoms that move':'atoms whose dχ/du makes the intensity')+(both?', '+sk:'')+')</span>';
     }
     if(ks.some(function(k){ return D[k].a1; })) lg2 += '<span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.5"/><circle cx="8" cy="8" r="2.4" fill="var(--muted)"/></svg>A₁ (zone-folded '+(ks.length>1?'W in CH, X<sub>z</sub> in CA':ks[0]==='CH'?'W':'X<sub>z</sub>')+')</span>';
-    lg2 += '<span>'+'<svg width="12" height="10" aria-hidden="true"><path d="M1 1L11 1L6 9Z" fill="var(--muted)"/></svg>picked line</span>';
+    lg2 += '<span>'+'<svg width="12" height="10" aria-hidden="true"><path d="M1 1L11 1L6 9Z" fill="var(--muted)"/></svg>selected line</span>';
     $('legend').innerHTML = lg2;
 
     // stats
@@ -1599,16 +1635,16 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
       var tot = totalIntensity(cur);
       var chip = function(v,txt){ return '<span class="chip" style="--c:'+SPC[txt]+'">'+txt+' '+pc(v)+'</span>'; };
       var head = '<div class="vh"><b style="color:'+(ks.length>1?KC[k]:'var(--series-1)')+'">'+(ks.length>1?k+' · ':'')+l.f.toFixed(1)+' cm⁻¹'+(l.deg>1?' (×'+l.deg+', one partner shown)':'')+'</b>' +
-        '<span class="k">'+(100*l.I/tot).toFixed(2)+'% of the Raman weight · '+pc(l.w)+' ZB-allowed</span></div>' +
-        '<div class="chips"><span class="k">moves:</span>'+[2,0,1].map(function(s2){ return chip(l.p[s2],names[s2]); }).join('')+'</div>' +
-        '<div class="chips"><span class="k">dχ/du:</span>'+[2,0,1].map(function(s2){ return chip(l.I>0 ? tshare(l,s2)/l.I : 0, names[s2]); }).join('')+'</div>';
+        '<span class="k">'+(state.sel[k]===null || state.sel[k]===undefined ? 'automatic choice: strongest line' : 'selected by you')+' · '+(100*l.I/tot).toFixed(2)+'% of the Raman weight</span></div>' +
+        '<div class="chips"><span class="k">atoms that move:</span>'+[2,0,1].map(function(s2){ return chip(l.p[s2],names[s2]); }).join('')+'</div>' +
+        '<div class="chips"><span class="k">atoms whose dχ/du makes the intensity:</span>'+[2,0,1].map(function(s2){ return chip(l.I>0 ? tshare(l,s2)/l.I : 0, names[s2]); }).join('')+'</div>';
       var ops = cellSym(geomFor(k)), ir = lineIrrep(ops, l), zo = zbOrigin(geomFor(k), l), li = cur.indexOf(l);
-      if(ir) head += '<div class="chips"><span class="k">irrep:</span><b>'+irrHTMLx(ir)+'</b><span class="k">of D<sub>2d</sub></span></div>';
-      if(zo) head += '<div class="chips"><span class="k">from ZB:</span>'+zo.filter(function(o){ return o.w>=0.005; }).map(function(o){ return '<span class="chip" style="--c:var(--muted)"><span>'+zbName(o.n)+' '+pc(o.w)+'</span></span>'; }).join('')+'</div>';
+      if(ir) head += '<div class="chips"><span class="k">symmetry:</span><b>'+irrHTMLx(ir)+'</b><span class="k">of D<sub>2d</sub></span></div>';
+      if(zo) head += '<div class="chips"><span class="k">wave vectors in the ZB parent:</span>'+zo.filter(function(o){ return o.w>=0.005; }).map(function(o){ return '<span class="chip" style="--c:var(--muted)"><span>'+zbName(o.n)+' '+pc(o.w)+'</span></span>'; }).join('')+'</div>';
       head += '<div class="mstep" role="group" aria-label="Switch to another line of the '+k+' cell"><span class="k">line '+(li+1)+' of '+cur.length+':</span>' +
         cur.map(function(m2,j){ var ir2 = lineIrrep(ops, m2); return '<button type="button" data-k="'+k+'" data-f="'+m2.f.toFixed(3)+'" aria-pressed="'+(j===li)+'" title="'+m2.f.toFixed(1)+' cm⁻¹'+(m2.deg>1?' (×'+m2.deg+')':'')+(ir2?', '+irrTxt(ir2):'')+'">'+(j+1)+'</button>'; }).join('') + '</div>';
       var ctab = ops ? ctabHTML(ir) : '';
-      out += '<div class="vcol">'+head+'<canvas class="vcv" id="cv'+k+'" role="img" aria-label="Rotatable ball-and-stick model of the '+k+' cell with the displacement pattern of the line at '+l.f.toFixed(1)+' reciprocal centimeters. Drag to rotate."></canvas>'+ctab+'</div>';
+      out += '<div class="vcol'+(ks.length===1?' one':'')+'"><div class="vhd">'+head+'</div><canvas class="vcv" id="cv'+k+'" role="img" aria-label="Rotatable ball-and-stick model of the '+k+' cell with the displacement pattern of the line at '+l.f.toFixed(1)+' reciprocal centimeters. Drag to rotate."></canvas>'+ctab+'</div>';
     });
     host.innerHTML = out; vscenes = [];
     host.querySelectorAll('.mstep button').forEach(function(b){ b.addEventListener('click', function(){ state.sel[b.getAttribute('data-k')] = +b.getAttribute('data-f'); update(); }); });
@@ -1625,7 +1661,7 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
       cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up); cv.style.cursor = 'grab';
       vscenes.push(P);
     });
-    $('vib-cap').textContent = 'Drag a structure to rotate it (the two panels rotate together unless you untick the link). Balls oscillate along the normal mode about their equilibrium sites (dashed circles; amplitude exaggerated, set with the Amplitude slider in Å for the atom that moves most). Arrows show the instantaneous velocity direction and speed of each moving atom, in 3D projected on the screen. The pattern repeats in every primitive cell (q = 0), cell box drawn as the conventional tetragonal cell'+(ks.length>1 && state.caCube ? ' of CH (a₀ × a₀ × 2a₀); CA is shown in the same block, with its own 4-atom pattern repeated, so that the two panels can be compared site by site' : '')+'. Atomic positions: '+(state.src==='CR'?'CRYSTAL relaxed cell':state.src==='HS'?'HSE cells (ZnSe → CuInSe₂), moved with the dynamical-matrix slider':'QE cell, moved with the dynamical-matrix slider')+'. Irrep: the representation of the line in D₂d, the point group of Γ of the cell, found from the symmetry operations of the cell shown (Cu and In counted as different species, as in the ordered compound). From ZB: the share of the displacement pattern on each ZB wave vector that folds onto Γ of this cell (plane-wave expansion of the displacements on the cation and the anion sublattice: Γ, X(z), W, W′ for CH; Γ, X(z) for CA). Unlike the ZB-allowed share, which is mass-weighted, it uses the bare displacements, so its Γ value can differ slightly from that column. The numbered buttons switch to another line of the same cell.';
+    $('vib-cap').textContent = 'Drag a structure to rotate it (the two panels rotate together unless you untick the link). Balls oscillate along the normal mode about their equilibrium sites (dashed circles; amplitude exaggerated, set with the Amplitude slider in Å for the atom that moves most). Arrows show the instantaneous velocity direction and speed of each moving atom, in 3D projected on the screen. The pattern repeats in every primitive cell (q = 0), cell box drawn as the conventional tetragonal cell'+(ks.length>1 && state.caCube ? ' of CH (a₀ × a₀ × 2a₀); CA is shown in the same block, with its own 4-atom pattern repeated, so that the two panels can be compared site by site' : '')+'. Atomic positions: '+(state.src==='CR'?'CRYSTAL relaxed cell':state.src==='HS'?'HSE cells (ZnSe → CuInSe₂), moved with the dynamical-matrix slider':'QE cell, moved with the dynamical-matrix slider')+'. Symmetry: the irreducible representation of the line in D₂d, the point group of Γ of the cell, found from the symmetry operations of the cell shown (Cu and In counted as different species, as in the ordered compound). Wave vectors in the ZB parent: the share of the displacement pattern on each ZB wave vector that folds onto Γ of this cell (plane-wave expansion of the displacements on the cation and the anion sublattice: Γ, X(z), W, W′ for CH; Γ, X(z) for CA). Unlike the ZB-allowed share in the mode table, which is mass-weighted, it uses the bare displacements, so its Γ value can differ slightly from that column. The numbered buttons switch to another line of the same cell.';
     kick();
   }
 
@@ -2375,8 +2411,8 @@ if (typeof module !== 'undefined') module.exports = { bandsAt, eigSym, hessQ, di
       + '<span class="k">'+(l.a1 ? 'A₁, zone-folded' : gpIrrTxt(l))+(l.lt ? ' · '+gpLtTxt(l) : '')+'</span>'
       + (pw2 ? '<span class="k">clicked in the powder graph; shown for the phonon wave vector q along '+qtx+' (cubic axes, θ = '+(Math.acos(Math.min(1,Math.abs(geo.q[2])))*180/Math.PI).toFixed(0)+'° from c), one of the directions of the powder average</span></div>'
         : '<span class="k">clicked in the '+(gi===0?'upper':'lower')+' graph, '+gpPorto(pol)+': intensity '+fmt(l.I)+'; '+(gi===0?'lower':'upper')+' graph, '+gpPorto(gp.pol[1-gi])+': '+(Ib && Ib.I>=1e-5 ? fmt(Ib.I) : '0 (forbidden)')+'</span></div>')
-      + '<div class="chips"><span class="k">moves:</span>'+[2,0,1].map(function(s2){ return '<span class="chip" style="--c:'+SPC[names[s2]]+'">'+(names[s2]==='Se'?an:names[s2])+' '+pc(gvMoves(g, lv, s2))+'</span>'; }).join('')+'</div>';
-    if(zo) head += '<div class="chips"><span class="k">from ZB:</span>'+zo.filter(function(o){ return o.w>=0.005; }).map(function(o){ return '<span class="chip" style="--c:var(--muted)"><span>'+zbName(o.n)+' '+pc(o.w)+'</span></span>'; }).join('')+'</div>';
+      + '<div class="chips"><span class="k">atoms that move:</span>'+[2,0,1].map(function(s2){ return '<span class="chip" style="--c:'+SPC[names[s2]]+'">'+(names[s2]==='Se'?an:names[s2])+' '+pc(gvMoves(g, lv, s2))+'</span>'; }).join('')+'</div>';
+    if(zo) head += '<div class="chips"><span class="k">wave vectors in the ZB parent:</span>'+zo.filter(function(o){ return o.w>=0.005; }).map(function(o){ return '<span class="chip" style="--c:var(--muted)"><span>'+zbName(o.n)+' '+pc(o.w)+'</span></span>'; }).join('')+'</div>';
     head += '<div class="gv-step" role="group" aria-label="Other lines of this graph"><span class="k">'+(pw2 ? 'modes for this q:' : 'lines in this graph:')+'</span>'
       + shown.map(function(x){ return '<button type="button" data-f="'+x.f.toFixed(3)+'" aria-pressed="'+(x===l)+'" title="'+x.f.toFixed(1)+' cm⁻¹, '+(x.a1?'A₁':gpIrrTxt(x).replace(/<[^>]+>/g,''))+(x.lt?', '+gpLtTxt(x):'')+'">'+x.f.toFixed(1)+'</button>'; }).join('')+'</div>';
     var legend = '<div class="chips" style="margin-top:6px"><span class="k">sketch:</span>'
