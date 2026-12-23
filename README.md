@@ -9,13 +9,14 @@ All interactive material is in one page that runs directly in the browser:
 
 - **[Open the interactive viewer](https://ljwirtz.github.io/raman_chalc_cuau/ch_ca_interactive_viewer.html)**
 
-`ch_ca_interactive_viewer.html` is a self-contained HTML file (about 1.8 MB), so it can also be downloaded and opened locally in any web browser (no installation, no server). Clicking an `.html` file in the file list above shows its source code, not the page. Three tabs at the top, Sec. 1–3, switch between the views; each can also be opened directly with `#zonefolding` or `#raman` after the address.
+`ch_ca_interactive_viewer.html` is a self-contained HTML file (about 2.6 MB), so it can also be downloaded and opened locally in any web browser (no installation, no server). Clicking an `.html` file in the file list above shows its source code, not the page. Four tabs at the top, Sec. 1–4, switch between the views; each can also be opened directly with `#zonefolding`, `#raman` or `#ingallium` after the address.
 
 | Section (tab) | Content |
 |---|---|
 | Sec. 1: Supercells and Phonons | The CA and CH supercells, their Brillouin zones and k-paths, and the HSE06 phonon dispersions. Clicking any point of a dispersion animates that phonon mode and links to the same mode in the phonon website. The animations use every second q point of the dispersions in `phonons/` (high-symmetry points always included); the link opens the full-resolution file at the same q point. |
 | Sec. 2: Zone Folding | Zone-Folding Raman Explorer: sliders move the Raman tensors, masses and force constants from the parent (ZnSe, ZnS) to the ternary compound (CuInSe₂, CuInS₂) in the CuAu (CA) and chalcopyrite (CH) cells, following the Raman spectrum along the way. HSE06 phonons and Raman tensors (FHI-aims + phonopy). |
 | Sec. 3: Raman Spectra of Oriented Samples | Polarized Raman spectra of single crystals or epitaxial films for any direction of the light, compared with the powder spectrum; clicking a line animates that phonon for the wave vector of the chosen geometry. |
+| Sec. 4: From Indium to Gallium | Sliders move the masses, the force constants (with Born charges and ε∞) and the Raman tensors from CuInSe₂ to CuGaSe₂ (or CuInS₂ to CuGaS₂), one at a time or together, in the CH and CA cells; HSE06 at both ends. The intermediate stages are a diagnostic, not a model of disordered Cu(In,Ga)X₂ alloys. |
 
 The tabs are also available as separate pages: `supercell_viewer.html` (Sec. 1, on the full q grid, 2.9 MB) and `zone_folding_explorer.html` (Secs. 2 and 3).
 
