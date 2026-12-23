@@ -1,0 +1,13 @@
+ &input
+    asr='simple',
+    flfrc='CuGaS2_CH.fc', flfrq='CuGaS2_CH.GXPNGM.freq', q_in_band_form=.true.,
+    fleig='CuGaS2_CH.GXPNGM.eig', flvec='CuGaS2_CH.GXPNGM.modes', q_in_cryst_coord=.true.,
+    eigen_similarity=.true.
+ /
+6
+    0.0000000000   0.0000000000   0.0000000000  100   ! GAMMA
+    0.0000000000   0.5000000000  -0.5000000000  100   ! X
+    0.2500000000   0.7500000000  -0.2500000000  100   ! P
+    0.5000000000   0.5000000000  -0.0000000000  100   ! N
+    0.0000000000   0.0000000000   0.0000000000  100   ! GAMMA
+    0.5000000000   0.5000000000   0.5000000000    0   ! M

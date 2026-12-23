@@ -1,0 +1,24 @@
+Raman tensors used for the intensities: ZnS primitive cell, Gamma TO modes
+
+R_ab(nu) = sum_{k,c} d eps_ab / d u_kc * e_kc(nu) / sqrt(M_k)   [units: 1 / (A amu^1/2)]
+
+Frame: Cartesian x, y, z of geometry.in = cubic axes (fcc primitive vectors a0/2 (0,1,1), (1,0,1), (1,1,0)).
+activity = 45 a^2 + 7 g^2 (a = Tr R / 3, g^2 = anisotropy) is rotation invariant, so the
+frame does not matter; I_rel = activity (n + 1) / omega, normalized to the strongest mode.
+The spectrum is the sum of Lorentzians of all modes below (degenerate modes add up).
+
+mode  4     275.69 cm-1   T2   a = -0.00000   g^2 = 0.01057   activity = 0.07396   I_rel = 1.000
+    -0.00000    0.04610   -0.02433
+     0.04610    0.00000    0.02836
+    -0.02433    0.02836   -0.00000
+
+mode  5     275.69 cm-1   T2   a = -0.00000   g^2 = 0.01057   activity = 0.07396   I_rel = 1.000
+    -0.00000   -0.00491   -0.04860
+    -0.00491   -0.00000   -0.03371
+    -0.04860   -0.03371   -0.00000
+
+mode  6     275.69 cm-1   T2   a = -0.00000   g^2 = 0.01057   activity = 0.07396   I_rel = 1.000
+    -0.00000    0.03705    0.02384
+     0.03705   -0.00000   -0.03977
+     0.02384   -0.03977    0.00000
+

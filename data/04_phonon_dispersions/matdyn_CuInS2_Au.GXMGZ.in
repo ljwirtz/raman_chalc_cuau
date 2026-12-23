@@ -1,0 +1,12 @@
+ &input
+    asr='simple',
+    flfrc='CuInS2_Au.fc', flfrq='CuInS2_Au.GXMGZ.freq', q_in_band_form=.true.,
+    fleig='CuInS2_Au.GXMGZ.eig', flvec='CuInS2_Au.GXMGZ.modes', q_in_cryst_coord=.true.,
+    eigen_similarity=.true.
+ /
+5
+    0.0000000000   0.0000000000   0.0000000000  100   ! GAMMA
+    0.0000000000   0.5000000000   0.0000000000  100   ! X
+    0.5000000000   0.5000000000   0.0000000000  100   ! M
+    0.0000000000   0.0000000000   0.0000000000  100   ! GAMMA
+    0.0000000000   0.0000000000   0.5000000000    0   ! Z

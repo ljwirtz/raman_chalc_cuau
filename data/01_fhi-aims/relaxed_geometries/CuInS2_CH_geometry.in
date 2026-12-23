@@ -1,0 +1,15 @@
+# CuInS2 chalcopyrite (CH), paper orientation (Sec. III A-B): I-42d (No. 122), bct primitive cell, 8 atoms
+# lattice of Eq. (3): v = (a0/2)(1,-1,2), (a0/2)(1,1,2), (a0/2)(-1,-1,2), a0 = 5.52300 A (experimental CuInS2 a, start only), c = 2 a0
+# ideal positions (u = 1/4), S at cation + a0/4 (1,1,1); = CuInSe_in_Chalco_v2/relaxation/geometry.in with Se -> S and a0 -> 5.52300 A
+lattice_vector     2.76150000    -2.76150000     5.52300000
+lattice_vector     2.76150000     2.76150000     5.52300000
+lattice_vector    -2.76150000    -2.76150000     5.52300000
+
+atom_frac     0.00000000     0.00000000     0.00000000 Cu
+atom_frac     0.50000000     0.25000000     0.75000000 Cu
+atom_frac     0.00000000     0.50000000     0.50000000 In
+atom_frac     0.50000000     0.75000000     0.25000000 In
+atom_frac     0.50000000     0.62500000     0.62500000 S
+atom_frac     0.50000000     0.12500000     0.12500000 S
+atom_frac     0.00000000     0.37500000     0.87500000 S
+atom_frac     0.00000000     0.87500000     0.37500000 S

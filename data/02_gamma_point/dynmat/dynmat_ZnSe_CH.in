@@ -1,0 +1,5 @@
+ &input fildyn='ZnSe_CH.dyn', asr='crystal', filout='ZnSe_CH.modes'
+ q(1)=0
+ q(2)=0
+ q(3)=0
+/

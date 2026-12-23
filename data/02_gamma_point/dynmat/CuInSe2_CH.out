@@ -1,0 +1,70 @@
+
+     Program DYNMAT v.7.4.1 starts on  9Nov2026 at 23: 1: 2 
+
+     This program is part of the open-source Quantum ESPRESSO suite
+     for quantum simulation of materials; please cite
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 21 395502 (2009);
+         "P. Giannozzi et al., J. Phys.:Condens. Matter 29 465901 (2017);
+         "P. Giannozzi et al., J. Chem. Phys. 152 154105 (2020);
+          URL http://www.quantum-espresso.org", 
+     in publications or presentations arising from this work. More details at
+     http://www.quantum-espresso.org/quote
+
+     Parallel version (MPI), running on     1 processors
+
+     MPI processes distributed on     1 nodes
+     0 MiB available memory on the printing compute node when the environment starts
+
+
+     Reading Dynamical Matrix from file CuInSe2_CH.dyn
+     ...Force constants read
+     ...epsilon and Z* read
+     ...Raman cross sections read
+     Acoustic Sum Rule: || Z*(ASR) - Z*(orig)|| =    6.753102E-16
+     Acoustic Sum Rule: ||dyn(ASR) - dyn(orig)||=    4.560085E-07
+     A direction for q was not specified:TO-LO splitting will be absent
+
+     Polarizability (A^3 units)
+     multiply by 0.282132 for Clausius-Mossotti correction
+       120.796752   -0.000000   -0.000000
+        -0.000000  120.796752   -0.000000
+         0.000000   -0.000000  122.386183
+
+     IR activities are in (D/A)^2/amu units
+     Raman activities are in A^4/amu units
+     multiply Raman by 0.079598 for Clausius-Mossotti correction
+
+# mode   [cm-1]    [THz]      IR          Raman   depol.fact
+    1     -0.00   -0.0000    0.0000         0.0000    0.7499
+    2     -0.00   -0.0000    0.0000         0.0000    0.7500
+    3      0.00    0.0000    0.0000         0.0000    0.7500
+    4     57.21    1.7150    0.0003         1.6248    0.7500
+    5     57.21    1.7150    0.0003         1.6248    0.7500
+    6     66.30    1.9878    0.1447         3.6034    0.7500
+    7     75.13    2.2524    0.0007        11.0699    0.7500
+    8     75.13    2.2524    0.0007        11.0699    0.7500
+    9     78.00    2.3383    0.0000         9.5048    0.7500
+   10    132.80    3.9814    0.2204         6.1960    0.7500
+   11    132.80    3.9814    0.2204         6.1960    0.7500
+   12    151.21    4.5330    0.0000         6.4472    0.7500
+   13    165.90    4.9737    0.0000         0.0000    0.1753
+   14    173.39    5.1981    0.0000      2436.1921    0.0070
+   15    173.68    5.2067    2.6433        87.4207    0.7500
+   16    173.68    5.2067    2.6433        87.4207    0.7500
+   17    174.53    5.2324    5.9143       159.9684    0.7500
+   18    190.94    5.7243    0.0000         0.0000    0.2209
+   19    203.89    6.1123    5.2762         4.3639    0.7500
+   20    203.89    6.1123    5.2762         4.3639    0.7500
+   21    210.20    6.3017    0.5681        38.9461    0.7500
+   22    210.20    6.3017    0.5681        38.9461    0.7500
+   23    210.95    6.3241    3.8177       202.5670    0.7500
+   24    213.79    6.4094    0.0000        37.1757    0.7500
+
+     DYNMAT       :      0.00s CPU      0.00s WALL
+
+
+   This run was terminated on:  23: 1: 2   9Nov2026            
+
+=------------------------------------------------------------------------------=
+   JOB DONE.
+=------------------------------------------------------------------------------=

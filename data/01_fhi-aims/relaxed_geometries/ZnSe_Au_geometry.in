@@ -1,0 +1,12 @@
+# ZnSe zinc blende in the CuAu (CA) 4-atom tetragonal cell, NOT relaxed (sanity check against ZnSe_primitive_v2)
+# a0 = 5.697353397062 A (ZnSe_primitive_v2/phonons/geometry.in, HSE06 w 0.20 a 0.25); a = a0/sqrt2, c = a0 (paper Eq. 2)
+# = CuInSe_in_Au_v2/relaxation/geometry.in with Cu, In -> Zn (same atom order, paper orientation: Se at Zn + a0/4 (1,1,1) cubic)
+# exact F-43m; Gamma of this cell = Gamma + X_z of the zinc-blende BZ
+lattice_vector     4.028637221879     0.000000000000     0.000000000000
+lattice_vector     0.000000000000     4.028637221879     0.000000000000
+lattice_vector     0.000000000000     0.000000000000     5.697353397062
+
+atom_frac     0.00000000     0.00000000     0.50000000 Zn
+atom_frac     0.50000000     0.50000000     0.00000000 Zn
+atom_frac     0.50000000     0.00000000     0.75000000 Se
+atom_frac     0.00000000     0.50000000     0.25000000 Se

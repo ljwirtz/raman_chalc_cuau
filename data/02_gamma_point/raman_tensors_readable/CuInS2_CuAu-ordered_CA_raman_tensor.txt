@@ -1,0 +1,52 @@
+Raman tensors used for the intensities: CuInS2 CuAu-ordered (CA), 4-atom tetragonal cell, Gamma TO modes
+R_ab(nu) = sum_{k,c} d eps_ab / d u_kc * e_kc(nu) / sqrt(M_k)   [units: 1 / (A amu^1/2)]
+Frame: Cartesian x, y, z of geometry.in = tetragonal cell axes a, b, c (c along z).
+activity = 45 a^2 + 7 g^2 (a = Tr R / 3, g^2 = anisotropy) is rotation invariant, so the
+frame does not matter; I_rel = activity (n + 1) / omega, normalized to the strongest mode.
+The spectrum is the sum of Lorentzians of all modes below (degenerate modes add up).
+
+mode  4      67.89 cm-1   E   a = +0.00000   g^2 = 0.00374   activity = 0.02619   I_rel = 0.017
+     0.00000   -0.00000   -0.03531
+    -0.00000    0.00000   -0.00055
+    -0.03531   -0.00055    0.00000
+
+mode  5      67.89 cm-1   E   a = -0.00000   g^2 = 0.00374   activity = 0.02619   I_rel = 0.017
+    -0.00000    0.00000   -0.00055
+     0.00000   -0.00000    0.03531
+    -0.00055    0.03531   -0.00000
+
+mode  6     135.12 cm-1   B2   a = -0.00000   g^2 = 0.00763   activity = 0.05340   I_rel = 0.010
+    -0.05043   -0.00000   -0.00000
+    -0.00000    0.05043   -0.00000
+    -0.00000   -0.00000   -0.00000
+
+mode  7     224.90 cm-1   E   a = -0.00000   g^2 = 0.29280   activity = 2.04958   I_rel = 0.167
+    -0.00000    0.00000   -0.00108
+     0.00000   -0.00000    0.31241
+    -0.00108    0.31241   -0.00000
+
+mode  8     224.90 cm-1   E   a = +0.00000   g^2 = 0.29280   activity = 2.04958   I_rel = 0.167
+     0.00000   -0.00000    0.31241
+    -0.00000    0.00000    0.00108
+     0.31241    0.00108    0.00000
+
+mode  9     288.26 cm-1   B2   a = -0.00000   g^2 = 0.00044   activity = 0.00305   I_rel = 0.000
+    -0.01205    0.00000   -0.00000
+     0.00000    0.01205    0.00000
+    -0.00000    0.00000   -0.00000
+
+mode 10     308.07 cm-1   E   a = -0.00000   g^2 = 0.16218   activity = 1.13528   I_rel = 0.058
+    -0.00000    0.00000    0.23251
+     0.00000   -0.00000   -0.00000
+     0.23251   -0.00000   -0.00000
+
+mode 11     308.07 cm-1   E   a = -0.00000   g^2 = 0.16218   activity = 1.13528   I_rel = 0.058
+    -0.00000    0.00000   -0.00000
+     0.00000   -0.00000   -0.23251
+    -0.00000   -0.23251   -0.00000
+
+mode 12     309.86 cm-1   A1   a = +0.65036   g^2 = 0.10611   activity = 19.77620   I_rel = 1.000
+     0.54177    0.00000    0.00000
+     0.00000    0.54177   -0.00000
+     0.00000   -0.00000    0.86752
+

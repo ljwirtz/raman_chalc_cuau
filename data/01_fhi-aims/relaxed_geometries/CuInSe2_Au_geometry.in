@@ -1,0 +1,10 @@
+# CuAu-ordered CuInSe2 (CA), paper orientation (Sec. III B): P-4m2 (No. 115), a = a0/sqrt(2), c = a0, a0 = 5.56656685 A (QE)
+# ideal positions, origin shifted by c/2 w.r.t. the paper: Cu (0,0,1/2), In (1/2,1/2,0), Se (1/2,0,1/2+z), (0,1/2,1/2-z) with z = 1/4
+lattice_vector     3.93615717     0.00000000     0.00000000
+lattice_vector     0.00000000     3.93615717     0.00000000
+lattice_vector     0.00000000     0.00000000     5.56656685
+
+atom_frac     0.00000000     0.00000000     0.50000000 Cu
+atom_frac     0.50000000     0.50000000     0.00000000 In
+atom_frac     0.50000000     0.00000000     0.75000000 Se
+atom_frac     0.00000000     0.50000000     0.25000000 Se

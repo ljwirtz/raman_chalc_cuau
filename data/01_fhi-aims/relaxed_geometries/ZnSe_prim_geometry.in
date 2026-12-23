@@ -1,0 +1,8 @@
+# ZnSe_frac.in (Materials Project, symmetrized) with Se moved from (3/4,3/4,3/4) to (1/4,1/4,1/4):
+# anion at a0/4 (1,1,1), same orientation as ../../ZnS_primitive and the draft paper
+lattice_vector 0.000000 2.832443 2.832443
+lattice_vector 2.832443 0.000000 2.832443
+lattice_vector 2.832443 2.832443 0.000000
+
+atom_frac 0.000000 0.000000 0.000000 Zn
+atom_frac 0.250000 0.250000 0.250000 Se

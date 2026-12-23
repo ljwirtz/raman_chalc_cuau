@@ -1,0 +1,54 @@
+Raman tensors used for the intensities: ZnSe in the CuAu (CA) 4-atom tetragonal cell, Gamma TO modes
+
+R_ab(nu) = sum_{k,c} d eps_ab / d u_kc * e_kc(nu) / sqrt(M_k)   [units: 1 / (A amu^1/2)]
+
+Frame: Cartesian x, y, z of geometry.in (CA cell axes a, b, c; a, b along the cubic [110], [-110]).
+activity = 45 a^2 + 7 g^2 (a = Tr R / 3, g^2 = anisotropy) is rotation invariant, so the
+frame does not matter; I_rel = activity (n + 1) / omega, normalized to the strongest mode.
+The spectrum is the sum of Lorentzians of all modes below (degenerate modes add up).
+
+mode  4      72.64 cm-1   X fold   a = +0.00000   g^2 = 0.00000   activity = 0.00000   I_rel = 0.000
+     0.00000   -0.00000    0.00000
+    -0.00000   -0.00000    0.00000
+     0.00000    0.00000    0.00000
+
+mode  5      72.64 cm-1   X fold   a = +0.00000   g^2 = 0.00000   activity = 0.00000   I_rel = 0.000
+    -0.00000    0.00000   -0.00000
+     0.00000    0.00000    0.00000
+    -0.00000    0.00000    0.00000
+
+mode  6     195.38 cm-1   X fold   a = +0.00000   g^2 = 0.00000   activity = 0.00000   I_rel = 0.000
+     0.00000   -0.00000    0.00000
+    -0.00000   -0.00000    0.00000
+     0.00000    0.00000    0.00000
+
+mode  7     202.06 cm-1   X fold   a = +0.00000   g^2 = 0.00000   activity = 0.00000   I_rel = 0.000
+    -0.00000    0.00000   -0.00000
+     0.00000    0.00000   -0.00000
+    -0.00000   -0.00000    0.00000
+
+mode  8     206.19 cm-1   T2   a = +0.00000   g^2 = 0.00214   activity = 0.01495   I_rel = 0.954
+     0.02642    0.00000   -0.00346
+     0.00000   -0.02642   -0.00140
+    -0.00346   -0.00140    0.00000
+
+mode  9     206.19 cm-1   T2   a = +0.00000   g^2 = 0.00224   activity = 0.01566   I_rel = 0.999
+     0.00347   -0.00000    0.02702
+    -0.00000   -0.00347    0.00191
+     0.02702    0.00191    0.00000
+
+mode 10     206.19 cm-1   T2   a = +0.00000   g^2 = 0.00224   activity = 0.01567   I_rel = 1.000
+     0.00111   -0.00000   -0.00207
+    -0.00000   -0.00111    0.02721
+    -0.00207    0.02721    0.00000
+
+mode 11     210.16 cm-1   X fold   a = +0.00000   g^2 = 0.00000   activity = 0.00000   I_rel = 0.000
+     0.00000    0.00000   -0.00000
+     0.00000   -0.00000    0.00000
+    -0.00000    0.00000    0.00000
+
+mode 12     210.16 cm-1   X fold   a = +0.00000   g^2 = 0.00000   activity = 0.00000   I_rel = 0.000
+     0.00000   -0.00000   -0.00000
+    -0.00000   -0.00000    0.00000
+    -0.00000    0.00000    0.00000
+

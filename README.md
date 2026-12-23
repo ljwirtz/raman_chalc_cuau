@@ -52,8 +52,16 @@ limit of its own direction. The field `marked_modes` lists the modes marked with
 interactive viewer: the anion-only modes at X and W of the parents, which fold onto the A₁ Raman modes of the CA and CH
 cells, and the A₁ Raman modes themselves.
 
+## Calculated data and scripts
+
+The directory [`data/`](data) contains the data behind the paper: relaxed HSE06 structures, zone-center dynamical matrices
+with dielectric tensors, Born effective charges and atomic Raman tensors, real-space force constants, phonon dispersions,
+powder Raman spectra, and the Python scripts for the post-processing and the figures. The files, their formats and the steps
+to reproduce the results are described in [`data/README.md`](data/README.md). The raw FHI-aims input and output files are
+not included yet. The final version of the data will be deposited on Zenodo.
+
 ## Licence
 
 The contents of this repository are licensed under the
 [Creative Commons Attribution 4.0 International licence (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/);
-see `LICENSE`. If you use these data or tools, please cite the article above.
+see `LICENSE`. The scripts in `data/06_scripts` are under the MIT License (see `data/LICENSE.md`). If you use these data or tools, please cite the article above.

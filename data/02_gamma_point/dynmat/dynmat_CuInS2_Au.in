@@ -1,0 +1,5 @@
+ &input fildyn='CuInS2_Au.dyn', asr='crystal', filout='CuInS2_Au.modes'
+ q(1)=0
+ q(2)=0
+ q(3)=0
+/
